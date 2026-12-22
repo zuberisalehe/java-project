@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${invitation.event().title()} + ' — ' + #{rsvp.pageTitle}">RSVP</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
+</head>
+<body class="bg-light public-rsvp-page">
+<main class="container py-4 py-md-5" style="max-width: 720px">
+    <article class="card shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <p class="text-uppercase small text-primary fw-bold mb-2" th:text="#{rsvp.invited}">You're invited</p>
+            <h1 class="h2 fw-bold" th:text="${invitation.event().title()}">Event title</h1>
+                <p class="mb-1"><strong th:text="${invitation.event().type()}">Event type</strong></p>
+            <p class="mb-1"><span class="fw-semibold" th:text="#{rsvp.date}">Date</span>: <span th:text="${invitation.event().date()}">Event date</span></p>
+            <p class="mb-1" th:if="${invitation.event().time() != null}"><span class="fw-semibold" th:text="#{rsvp.time}">Time</span>: <span th:text="${invitation.event().time()}">Event time</span></p>
+            <p class="mb-1" th:if="${invitation.event().location() != null}"><span class="fw-semibold" th:text="#{rsvp.location}">Location</span>: <span th:text="${invitation.event().location()}">Location</span></p>
+            <p class="text-muted mt-3" th:if="${invitation.event().description() != null}"
+               th:text="${invitation.event().description()}">Event description</p>
+
+            <div class="alert alert-success mt-4" role="status" th:if="${submitted}">
+                <span th:text="#{rsvp.thanks}">Thank you. Your RSVP has been recorded.</span>
+            </div>
+            <div class="alert alert-primary mt-4" role="status" th:if="${!submitted and invitation.status().name() != 'PENDING'}">
+                Your current RSVP is <strong th:text="${invitation.status()}">ATTENDING</strong>. You can update your response below.
+            </div>
+            <div class="alert alert-info mt-4" th:if="${invitation.completed()}">
+                <span th:text="#{rsvp.eventCompleted}">This event has already taken place. RSVP responses are closed.</span>
+            </div>
+            <form th:if="${!invitation.completed()}" th:action="@{/rsvp/{token}(token=${token})}"
+                  th:object="${rsvpForm}" method="post" class="mt-4">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <p class="mb-2"><span th:text="#{rsvp.greeting}">Hello</span> <strong th:text="${invitation.guestName()}">Guest</strong>, <span th:text="#{rsvp.question}">are you attending?</span></p>
+                <fieldset class="rsvp-choice-group d-grid gap-2">
+                    <legend class="form-label fw-semibold">Choose your response</legend>
+                    <label class="btn btn-outline-success btn-lg text-start">
+                        <input class="form-check-input me-2" type="radio" th:field="*{status}" value="ATTENDING">
+                        <span th:text="#{rsvp.attending}">Yes, I'll attend</span>
+                    </label>
+                    <label class="btn btn-outline-secondary btn-lg text-start">
+                        <input class="form-check-input me-2" type="radio" th:field="*{status}" value="MAYBE">
+                        <span th:text="#{rsvp.maybe}">Maybe</span>
+                    </label>
+                    <label class="btn btn-outline-danger btn-lg text-start">
+                        <input class="form-check-input me-2" type="radio" th:field="*{status}" value="DECLINED">
+                        <span th:text="#{rsvp.declined}">I can't attend</span>
+                    </label>
+                </fieldset>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
+                <div class="mt-3">
+                    <label class="form-label" for="partySize" th:text="#{rsvp.partySize}">Number attending</label>
+                    <input class="form-control form-control-lg" id="partySize" type="number" min="1" max="20"
+                           th:field="*{partySize}">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('partySize')}" th:errors="*{partySize}"></div>
+                </div>
+                <div class="mt-3">
+                    <label class="form-label" for="message" th:text="#{rsvp.message}">Message to the host (optional)</label>
+                    <textarea class="form-control" id="message" rows="3" maxlength="500" th:field="*{message}"></textarea>
+                    <div class="form-text">Add any feedback or a note for the event host.</div>
+                </div>
+                <button class="btn btn-primary btn-lg w-100 mt-4" type="submit"><i class="bi bi-check2-circle me-2"></i><span th:text="#{rsvp.submit}">Submit RSVP</span></button>
+            </form>
+        </div>
+    </article>
+</main>
+</body>
+</html>

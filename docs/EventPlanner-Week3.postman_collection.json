@@ -1,0 +1,254 @@
+{
+  "info": {
+    "name": "EventPlanner API",
+    "description": "Event, budget, task, guest, RSVP, calendar, and administration endpoints. Use an ADMIN-role token for the Admin folder.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "eventId", "value": "1" },
+    { "key": "guestId", "value": "1" },
+    { "key": "taskId", "value": "1" },
+    { "key": "userId", "value": "1" },
+    { "key": "search", "value": "" },
+    { "key": "rsvpToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Guests",
+      "item": [
+        {
+          "name": "List guests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/events/{{eventId}}/guests?page=0&size=50"
+          }
+        },
+        {
+          "name": "Add guest",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\":\"Asha Mushi\",\"phone\":\"0712345678\",\"email\":\"asha@example.com\",\"partySize\":2}"
+            },
+            "url": "{{baseUrl}}/api/events/{{eventId}}/guests"
+          }
+        },
+        {
+          "name": "Import guests CSV",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/api/events/{{eventId}}/guests/import"
+          }
+        },
+        {
+          "name": "Guest RSVP statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/events/{{eventId}}/guests/stats"
+          }
+        },
+        {
+          "name": "Send reminders",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"channel\":\"SMS\",\"guestIds\":[]}"
+            },
+            "url": "{{baseUrl}}/api/events/{{eventId}}/guests/remind"
+          }
+        },
+        {
+          "name": "Update guest",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\":\"Asha Mushi\",\"phone\":\"0712345678\",\"email\":\"asha@example.com\",\"partySize\":2}"
+            },
+            "url": "{{baseUrl}}/api/guests/{{guestId}}"
+          }
+        },
+        {
+          "name": "Record manual RSVP",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"ATTENDING\",\"partySize\":2,\"message\":\"Looking forward to it\"}"
+            },
+            "url": "{{baseUrl}}/api/guests/{{guestId}}/rsvp"
+          }
+        },
+        {
+          "name": "Delete guest",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/guests/{{guestId}}"
+          }
+        },
+        {
+          "name": "Export guest PDF",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/events/{{eventId}}/guests/export?format=pdf"
+          }
+        },
+        {
+          "name": "Export guest Excel",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/events/{{eventId}}/guests/export?format=xlsx"
+          }
+        },
+        {
+          "name": "Export budget PDF",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/events/{{eventId}}/budget/report.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "List event tasks",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/events/{{eventId}}/tasks"
+          }
+        },
+        {
+          "name": "Add task",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Confirm venue\",\"dueDate\":\"2030-07-01\"}"
+            },
+            "url": "{{baseUrl}}/api/events/{{eventId}}/tasks"
+          }
+        },
+        {
+          "name": "Update or complete task",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Confirm venue\",\"dueDate\":\"2030-07-01\",\"completed\":true}"
+            },
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+          }
+        },
+        {
+          "name": "Delete task",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Search users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/users?q={{search}}&page=0&size=20"
+          }
+        },
+        {
+          "name": "System statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/stats"
+          }
+        },
+        {
+          "name": "Disable user",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"enabled\":false}"
+            },
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Enable user",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"enabled\":true}"
+            },
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Delete user",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public RSVP",
+      "auth": { "type": "noauth" },
+      "item": [
+        {
+          "name": "Get invitation",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/public/rsvp/{{rsvpToken}}"
+          }
+        },
+        {
+          "name": "Submit RSVP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"ATTENDING\",\"partySize\":2,\"message\":\"Thank you for inviting me\"}"
+            },
+            "url": "{{baseUrl}}/api/public/rsvp/{{rsvpToken}}"
+          }
+        }
+      ]
+    }
+  ]
+}

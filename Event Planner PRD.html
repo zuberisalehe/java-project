@@ -1,0 +1,2434 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=claude:viewport-fit-sides content=cover><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}</style><style>.md-table{overflow-x:auto}@media print{.md-table{overflow-x:visible}}</style><style>:root{color-scheme:light dark;--md-bg:#fff;--md-text:rgba(0,0,0,.8);--md-muted:rgba(0,0,0,.6);--md-fill:rgba(0,0,0,.04);--md-fill-strong:rgba(0,0,0,.06);--md-rule:rgba(0,0,0,.1);--md-rule-strong:rgba(0,0,0,.16);--md-link:hsl(210 100% 45%)}@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--md-bg:#0d0d0d;--md-text:rgba(255,255,255,.85);--md-muted:rgba(255,255,255,.6);--md-fill:rgba(255,255,255,.06);--md-fill-strong:rgba(255,255,255,.09);--md-rule:rgba(255,255,255,.14);--md-rule-strong:rgba(255,255,255,.22);--md-link:hsl(210 100% 72%)}}:root[data-theme="dark"]{color-scheme:dark;--md-bg:#0d0d0d;--md-text:rgba(255,255,255,.85);--md-muted:rgba(255,255,255,.6);--md-fill:rgba(255,255,255,.06);--md-fill-strong:rgba(255,255,255,.09);--md-rule:rgba(255,255,255,.14);--md-rule-strong:rgba(255,255,255,.22);--md-link:hsl(210 100% 72%)}:root[data-theme="light"]{color-scheme:light}@media print{:root,:root[data-theme="dark"]{color-scheme:light;--md-bg:#fff;--md-text:rgba(0,0,0,.8);--md-muted:rgba(0,0,0,.6);--md-fill:rgba(0,0,0,.04);--md-fill-strong:rgba(0,0,0,.06);--md-rule:rgba(0,0,0,.1);--md-rule-strong:rgba(0,0,0,.16);--md-link:hsl(210 100% 45%)}}body{background:var(--md-bg);color:var(--md-text);max-width:720px;margin:0 auto;padding:32px;display:flex;flex-direction:column;gap:10px;font:14px/1.55 -apple-system,BlinkMacSystemFont,'SF Pro','Segoe UI',sans-serif;overflow-wrap:break-word}body>:first-child{margin-top:0}h1,h2,h3,h4,h5,h6{margin:6px 0 0;line-height:1.25;font-weight:600;text-wrap:balance}h1{font-size:1.35em}h2{font-size:1.15em;color:var(--md-muted)}h3,h4,h5,h6{font-size:1em}p,ul,ol,blockquote,table,pre,hr{margin:0}strong{font-weight:600}a{color:var(--md-link);text-decoration:none}a:hover{text-decoration:underline}ul,ol{display:flex;flex-direction:column;gap:6px;padding-inline-start:22px}ul{list-style:disc}ol{list-style:decimal}li[dir]{text-align:start}:is(li,td,th)>*+:is(p,ul,ol,blockquote){margin-top:6px}blockquote{display:flex;flex-direction:column;gap:10px;border-inline-start:2px solid var(--md-rule);padding-inline-start:10px;color:var(--md-muted)}:not(pre)>code{background:var(--md-fill);padding:1px 3px;border-radius:4px;font:.92em 'SF Mono',ui-monospace,Menlo,Consolas,monospace}a>code{background:none;color:inherit}pre{background:var(--md-fill);padding:10px 12px;border-radius:6px;overflow-x:auto;font:12px/1.5 'SF Mono',ui-monospace,Menlo,Consolas,monospace;margin-block:4px}pre code{background:none;padding:0;font:inherit}[dir=rtl] pre{direction:ltr;text-align:left}[dir=rtl] code{direction:ltr;unicode-bidi:isolate}table{width:100%;border-collapse:separate;border-spacing:2px;font:inherit}th,td{padding:6px 8px;border-radius:3px;text-align:start;vertical-align:top}th{background:var(--md-fill-strong);font-weight:600}td{background:var(--md-fill)}:is(th,td) :not(pre)>code{background:transparent}hr{border:0;border-top:1px solid var(--md-rule-strong);margin-block:10px}img{max-width:100%;height:auto;border-radius:4px}</style>
+</head><body>
+<h1>Product Requirements Document</h1>
+<h2>Event Planner, Budget Calculator &amp; Guest RSVP Management Web App</h2>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Version</strong></td>
+<td>1.0 (Draft for implementation)</td>
+</tr>
+<tr>
+<td><strong>Stack</strong></td>
+<td>Java 17, Spring Boot 3, Spring Data JPA, Spring Security, Thymeleaf + Bootstrap 5, MySQL / TiDB Cloud, Maven</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Developer(s) implementing the system</td>
+</tr>
+<tr>
+<td><strong>Currency</strong></td>
+<td>TZS (Tanzanian Shilling), stored as <code>DECIMAL(15,2)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2>1. Executive Summary &amp; Vision</h2>
+<p><strong>Event Planner</strong> is a web application that lets people in Tanzania plan weddings, send-offs, kitchen parties, birthdays and graduations in one place: create the event, set a budget, track every expense against it in real time, and collect guest RSVPs through a personal link that guests open on their phone without creating an account. Most organisers today juggle paper notebooks, WhatsApp groups and memory, which leads to overspending, unanswered invitations and forgotten tasks. In Tanzania, where events are large, contribution-driven (<em>michango</em>), community-wide and coordinated mostly through WhatsApp and SMS, a mobile-first tool that is simple, supports Swahili and sends invitations through channels guests already use turns event planning from stressful guesswork into a controlled, visible process.</p>
+<p><strong>Vision:</strong> <em>Every organiser knows exactly how much they have spent, who is coming, and what is still left to do, at any moment.</em></p>
+<p><strong>Out of scope for v1:</strong> online payments / mobile-money collection of contributions (planned v2), vendor marketplace, seating charts, native mobile app (REST API is built now so it can follow).</p>
+<hr>
+<h2>2. Goals &amp; Success Metrics</h2>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Goal</th>
+<th>Metric</th>
+<th>Target</th>
+<th>How measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1</td>
+<td>Fast onboarding</td>
+<td>Time from &quot;Create Event&quot; click to saved event</td>
+<td><strong>&lt; 2 minutes</strong></td>
+<td>Manual timing in usability test with 5 users; client-side timestamps</td>
+</tr>
+<tr>
+<td>G2</td>
+<td>Trustworthy money maths</td>
+<td>Budget calculation accuracy (spent, remaining, % used, category totals)</td>
+<td><strong>100%</strong></td>
+<td>Unit tests with <code>BigDecimal</code>, including rounding edge cases; zero floating-point types in budget code</td>
+</tr>
+<tr>
+<td>G3</td>
+<td>Guests actually respond</td>
+<td>RSVP response rate (non-PENDING / invited)</td>
+<td><strong>&gt; 80%</strong> within 14 days of sending</td>
+<td><code>guests.responded_at</code> vs invited count per event</td>
+</tr>
+<tr>
+<td>G4</td>
+<td>Speed</td>
+<td>Page load (server response + render) on 4G</td>
+<td><strong>&lt; 2 s</strong> (p95)</td>
+<td>Lighthouse + Spring Actuator timers</td>
+</tr>
+<tr>
+<td>G5</td>
+<td>Scale</td>
+<td>Guests per event without degradation</td>
+<td><strong>1,000</strong></td>
+<td>Load test with seeded data</td>
+</tr>
+<tr>
+<td>G6</td>
+<td>Mobile usability</td>
+<td>Core flows usable at 360 px width</td>
+<td><strong>100% of pages</strong></td>
+<td>Manual checklist (Section 12)</td>
+</tr>
+<tr>
+<td>G7</td>
+<td>Reliability of notifications</td>
+<td>Invitation delivery success or visible fallback</td>
+<td><strong>100%</strong> of failures show a copyable link</td>
+<td>Integration tests with failing provider</td>
+</tr>
+<tr>
+<td>G8</td>
+<td>Over-budget awareness</td>
+<td>Over-budget attempts that show a warning</td>
+<td><strong>100%</strong></td>
+<td>Integration test</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2>3. User Personas &amp; User Stories</h2>
+<h3>3.1 Personas</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Persona</th>
+<th>Description</th>
+<th>Key needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Event Owner (Organiser)</strong>, e.g. <em>Neema, 29, bride-to-be in Dar es Salaam</em></td>
+<td>Plans her own wedding with a committee. Uses WhatsApp daily, mid-range Android phone, intermittent data.</td>
+<td>See remaining budget instantly, know who confirmed, not forget tasks, share links easily.</td>
+</tr>
+<tr>
+<td><strong>Guest</strong>, e.g. <em>Mzee Juma, 58</em></td>
+<td>Receives an invitation by SMS/WhatsApp. Not tech-savvy, no account.</td>
+<td>One tap to open, clear event details, 2-tap response, large text.</td>
+</tr>
+<tr>
+<td><strong>Admin</strong>, e.g. <em>System operator</em></td>
+<td>Maintains the platform.</td>
+<td>Manage users, handle abuse, see usage stats.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>3.2 User Stories</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Story</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-01</td>
+<td>As an <strong>Event Owner</strong>, I want to register and log in securely so that only I can see my events.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US-02</td>
+<td>As an <strong>Event Owner</strong>, I want to create an event with type, date, venue and total budget so that everything about it lives in one place.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US-03</td>
+<td>As an <strong>Event Owner</strong>, I want to add expenses by category so that I can see remaining budget in real time.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US-04</td>
+<td>As an <strong>Event Owner</strong>, I want a warning when an expense pushes me over budget so that I can decide before I overspend.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US-05</td>
+<td>As an <strong>Event Owner</strong>, I want to see a pie chart of spending by category so that I know where my money is going.</td>
+<td>Should</td>
+</tr>
+<tr>
+<td>US-06</td>
+<td>As an <strong>Event Owner</strong>, I want to import my guest list from a CSV file so that I do not have to type hundreds of names.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US-07</td>
+<td>As an <strong>Event Owner</strong>, I want to send each guest a personal RSVP link by SMS, email or WhatsApp so that they can respond easily.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US-08</td>
+<td>As a <strong>Guest</strong>, I want to open my link, see the event details and tap Attending or Declined without logging in so that responding takes seconds.</td>
+<td>Must</td>
+</tr>
+<tr>
+<td>US-09</td>
+<td>As an <strong>Event Owner</strong>, I want a task checklist with due dates so that I do not forget bookings and deadlines.</td>
+<td>Should</td>
+</tr>
+<tr>
+<td>US-10</td>
+<td>As an <strong>Admin</strong>, I want to view, disable and delete user accounts so that I can keep the system safe and clean.</td>
+<td>Should</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2>4. Functional Requirements</h2>
+<p>Priority: <strong>M</strong> = Must (v1), <strong>S</strong> = Should (v1 if time allows), <strong>C</strong> = Could.</p>
+<h3>4.1 Authentication &amp; Authorisation</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Pri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AUTH-01</td>
+<td><strong>Register</strong> with full name, email, phone (optional), password (min 8 chars, 1 letter + 1 digit). Email must be unique.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>AUTH-02</td>
+<td><strong>Login</strong> with email + password. Web: session (Spring Security form login). API: JWT.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>AUTH-03</td>
+<td><strong>Logout</strong> (invalidate session; CSRF-protected POST).</td>
+<td>M</td>
+</tr>
+<tr>
+<td>AUTH-04</td>
+<td><strong>Forgot password:</strong> user enters email, system emails a single-use reset link (token valid 30 min, stored hashed). Response is identical whether or not the email exists (no user enumeration).</td>
+<td>M</td>
+</tr>
+<tr>
+<td>AUTH-05</td>
+<td><strong>Roles:</strong> <code>USER</code>, <code>ADMIN</code>. <code>/admin/**</code> and <code>/api/admin/**</code> require <code>ADMIN</code>.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>AUTH-06</td>
+<td><strong>Data isolation:</strong> a USER can only read/modify events (and their budget, guests, tasks) they own. Accessing another user's resource returns <strong>404</strong> (not 403) to avoid leaking existence.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>AUTH-07</td>
+<td>Disabled accounts cannot log in.</td>
+<td>S</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>4.2 Event Planner</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Pri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EVT-01</td>
+<td><strong>CRUD Event:</strong> Title (required, ≤150), Type (<code>WEDDING</code>, <code>SEND_OFF</code>, <code>BIRTHDAY</code>, <code>GRADUATION</code>, <code>CORPORATE</code>, <code>OTHER</code>), Date, Time, Location, Description, Total Budget (≥ 0). <em><code>SEND_OFF</code> and <code>OTHER</code> are additions to the brief to reflect Tanzanian practice.</em></td>
+<td>M</td>
+</tr>
+<tr>
+<td>EVT-02</td>
+<td><strong>Validation:</strong> date cannot be in the past (on create, and on update when the date changes); budget cannot be negative.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>EVT-03</td>
+<td><strong>Event status</strong> is derived, not stored: <code>UPCOMING</code> (date &gt; today), <code>ONGOING</code> (date = today), <code>COMPLETED</code> (date &lt; today).</td>
+<td>M</td>
+</tr>
+<tr>
+<td>EVT-04</td>
+<td><strong>Search &amp; filter</strong> by title/location keyword, type, status, date range; sorted by date; paginated (10/page).</td>
+<td>M</td>
+</tr>
+<tr>
+<td>EVT-05</td>
+<td><strong>Tasks/Checklist:</strong> add, edit, delete, toggle done; fields: title, optional due date. Show &quot;x of y done&quot; progress.</td>
+<td>S</td>
+</tr>
+<tr>
+<td>EVT-06</td>
+<td>Deleting an event cascades to its budget items, guests and tasks (with confirmation modal).</td>
+<td>M</td>
+</tr>
+<tr>
+<td>EVT-07</td>
+<td>Dashboard shows: upcoming events, total events, next event countdown.</td>
+<td>M</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>4.3 Budget Calculator</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Pri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BUD-01</td>
+<td><strong>Add/Edit/Delete expense:</strong> Item name, Cost (&gt; 0, 2 decimals), Category (<code>VENUE</code>, <code>FOOD</code>, <code>DECOR</code>, <code>MUSIC</code>, <code>CAKE</code> required; <code>TRANSPORT</code>, <code>ATTIRE</code>, <code>PHOTOGRAPHY</code>, <code>OTHER</code> recommended extras), optional note.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>BUD-02</td>
+<td><strong>Auto-calculate</strong> on every change: <code>totalSpent = Σ cost</code>, <code>remaining = totalBudget − totalSpent</code>, <code>percentUsed = totalSpent / totalBudget × 100</code> (2 dp, <code>HALF_UP</code>). If <code>totalBudget = 0</code> and <code>totalSpent &gt; 0</code>, percentUsed = 100 and overBudget = true.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>BUD-03</td>
+<td><strong>Progress bar:</strong> green &lt; 75%, amber 75–100%, red &gt; 100%.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>BUD-04</td>
+<td><strong>Over-budget warning:</strong> if an add/edit would make <code>totalSpent &gt; totalBudget</code>, the service throws <code>BudgetExceededException</code> unless the request carries <code>confirmOverBudget=true</code>. UI shows a confirm dialog (&quot;This exceeds your budget by TZS X. Add anyway?&quot;) and re-submits with the flag.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>BUD-05</td>
+<td><strong>Pie chart by category</strong> (Chart.js on the web page).</td>
+<td>S</td>
+</tr>
+<tr>
+<td>BUD-06</td>
+<td><strong>Export Budget Report to PDF:</strong> event header, summary table, expenses by category, generated date.</td>
+<td>S</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>4.4 Guest RSVP</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Pri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GST-01</td>
+<td><strong>Add/Edit/Delete guest:</strong> Name (required), Phone (normalised to <code>+255…</code>), Email (optional, valid), Party size (default 1; &quot;admit two&quot; is common). At least one of phone/email recommended.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>GST-02</td>
+<td><strong>Bulk import via CSV</strong> (<code>name,phone,email,party_size</code>, UTF-8, max 2 MB / 1,000 rows). Preview result: rows imported, rows rejected with reason. Duplicate phone within the same event is skipped.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>GST-03</td>
+<td><strong>Status:</strong> <code>PENDING</code> (default), <code>ATTENDING</code>, <code>DECLINED</code>, <code>MAYBE</code>.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>GST-04</td>
+<td><strong>Public RSVP page</strong> <code>/rsvp/{uniqueToken}</code>, <strong>no login</strong>. Token is a UUID v4, <strong>unique per guest</strong>, so the response is attributed to the right person. Page shows event details and response buttons, with an optional message to the host. Guests may change their answer until the event date.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>GST-05</td>
+<td><strong>Guest counts dashboard:</strong> invited, pending, attending (guests and total heads using party size), declined, maybe, response rate %.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>GST-06</td>
+<td><strong>Send reminder:</strong> to all guests (or a selected subset) with status <code>PENDING</code>/<code>MAYBE</code>, via SMS, email or WhatsApp. Records <code>last_reminder_at</code>. Always offers &quot;Copy link&quot; fallback.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>GST-07</td>
+<td><strong>Export guest list</strong> to PDF and Excel (.xlsx), optionally filtered by status.</td>
+<td>S</td>
+</tr>
+<tr>
+<td>GST-08</td>
+<td>Guest list: search by name/phone, filter by status, paginated (50/page).</td>
+<td>M</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>4.5 Admin</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Pri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADM-01</td>
+<td>List users (search, paginate); enable/disable; delete.</td>
+<td>S</td>
+</tr>
+<tr>
+<td>ADM-02</td>
+<td>System stats: users, events, guests, RSVPs, notifications sent/failed.</td>
+<td>C</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2>5. User Flow</h2>
+<h3>Flow 1: Organiser journey</h3>
+<pre class="mermaid">flowchart TD
+    A[Landing Page] --&gt; B[Register]
+    B --&gt; C[Login]
+    C --&gt; D[Dashboard]
+    D --&gt; E[Create Event]
+    E --&gt; F{Valid? date not past, budget &gt;= 0}
+    F -- No --&gt; E
+    F -- Yes --&gt; G[Event Detail: Overview tab]
+    G --&gt; H[Budget tab: set budget, add expenses]
+    H --&gt; I{Over budget?}
+    I -- Yes --&gt; J[Confirm dialog] --&gt; H
+    I -- No --&gt; K[Guests tab: add manually or import CSV]
+    J -- Confirm --&gt; K
+    K --&gt; L[Share RSVP link: SMS / Email / WhatsApp / Copy link]
+    L --&gt; M[Guest responds]
+    M --&gt; N[Guest counts and Dashboard update]
+    N --&gt; O{Pending guests left?}
+    O -- Yes --&gt; P[Send Reminder] --&gt; M
+    O -- No --&gt; Q[Export reports PDF / Excel]
+</pre>
+<h3>Flow 2: Guest journey</h3>
+<pre class="mermaid">flowchart TD
+    A[Guest receives SMS / WhatsApp / Email] --&gt; B[Clicks /rsvp/token]
+    B --&gt; C{Token valid?}
+    C -- No --&gt; X[Friendly &#39;link not valid&#39; page]
+    C -- Yes --&gt; D[See event details + guest name]
+    D --&gt; E{Choose}
+    E -- Attending --&gt; F[Optional: party size + message]
+    E -- Declined --&gt; G[Optional message]
+    E -- Maybe --&gt; G
+    F --&gt; H[Thank You page]
+    G --&gt; H
+    H --&gt; I[Can reopen link to change answer]
+</pre>
+<h3>Flow 3: Sending an invitation with fallback</h3>
+<pre class="mermaid">sequenceDiagram
+    participant O as Organiser
+    participant C as GuestController
+    participant S as NotificationService
+    participant P as SMS Provider
+    O-&gt;&gt;C: Click &#34;Send invitation&#34;
+    C-&gt;&gt;S: send(guest, SMS)
+    S-&gt;&gt;P: POST message
+    alt success
+        P--&gt;&gt;S: 201 Queued
+        S--&gt;&gt;C: SENT
+        C--&gt;&gt;O: &#34;Sent to 120 guests&#34;
+    else provider error / timeout
+        P--xS: error
+        S--&gt;&gt;C: FAILED (reason)
+        C--&gt;&gt;O: &#34;Could not send. Copy link: /rsvp/{token}&#34;
+    end
+</pre>
+<hr>
+<h2>6. System Architecture</h2>
+<h3>6.1 Layered (MVC) architecture</h3>
+<pre class="mermaid">flowchart LR
+    Browser[Browser Thymeleaf pages] --&gt; WC[Web Controllers]
+    Mobile[Future mobile app] --&gt; AC[REST Controllers /api]
+    WC --&gt; SVC[Service Layer interfaces + impl]
+    AC --&gt; SVC
+    SVC --&gt; REPO[Repository Layer Spring Data JPA]
+    REPO --&gt; DB[(MySQL / TiDB Cloud)]
+    SVC --&gt; INT[Integration adapters SMS / Email / Calendar / WhatsApp]
+    INT --&gt; EXT[External APIs]
+</pre>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Responsibility</th>
+<th>Rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Controller</strong> (<code>controller.web</code>, <code>controller.api</code>)</td>
+<td>Handles HTTP: binds/validates request (<code>@Valid</code>), calls a service, returns a Thymeleaf view or JSON.</td>
+<td>No business logic, no repository calls, never returns entities (DTOs only).</td>
+</tr>
+<tr>
+<td><strong>Service</strong> (<code>service</code> interfaces, <code>service.impl</code>)</td>
+<td>Business logic: budget calculation, over-budget check, RSVP validation, ownership checks, notification orchestration, CSV parsing. Owns <code>@Transactional</code>.</td>
+<td>Throws domain exceptions; independent of HTTP.</td>
+</tr>
+<tr>
+<td><strong>Repository</strong> (<code>repository</code>)</td>
+<td>Data access via Spring Data JPA interfaces and JPQL.</td>
+<td>Parameterised queries only (SQL-injection safe).</td>
+</tr>
+<tr>
+<td><strong>Model / Entity</strong> (<code>model</code>)</td>
+<td>JPA entities and enums mapped to tables.</td>
+<td>Encapsulated fields, no UI concerns.</td>
+</tr>
+<tr>
+<td><strong>DTO</strong> (<code>dto</code>)</td>
+<td>Request/response shapes (Java <code>record</code>s).</td>
+<td>Decouples API/UI from schema.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>6.2 Project folder structure</h3>
+<pre><code class="language-text">event-planner/
+├── pom.xml
+└── src/
+    ├── main/
+    │   ├── java/com/eventplanner/
+    │   │   ├── EventPlannerApplication.java
+    │   │   ├── config/              SecurityConfig, ApiSecurityConfig, WebConfig (i18n), AppProperties (singleton config), AsyncConfig
+    │   │   ├── controller/
+    │   │   │   ├── web/             AuthController, DashboardController, EventController, BudgetController, GuestController, PublicRsvpController, AdminController
+    │   │   │   └── api/             AuthApiController, EventApiController, BudgetApiController, GuestApiController, PublicRsvpApiController, AdminApiController
+    │   │   ├── service/             AuthService, EventService, BudgetService, GuestService, TaskService, ReportService, NotificationService, CalendarService
+    │   │   ├── service/impl/        AuthServiceImpl, EventServiceImpl, BudgetServiceImpl, GuestServiceImpl, ... 
+    │   │   ├── integration/         SmsNotificationService, EmailNotificationService, WhatsAppNotificationService, MockNotificationService, GoogleCalendarService
+    │   │   ├── repository/          UserRepository, EventRepository, BudgetItemRepository, GuestRepository, TaskRepository, PasswordResetTokenRepository
+    │   │   ├── model/               BaseEntity, User, Event, BudgetItem, Guest, Task, PasswordResetToken, enums (Role, EventType, EventStatus, ExpenseCategory, RsvpStatus, Channel)
+    │   │   ├── dto/                 request/ and response/ records
+    │   │   ├── exception/           BudgetExceededException, ResourceNotFoundException, DuplicateEmailException, GlobalExceptionHandler (@ControllerAdvice)
+    │   │   ├── security/            CustomUserDetailsService, JwtService, JwtAuthFilter
+    │   │   └── util/                PhoneUtil, CsvUtil, MoneyUtil, TokenUtil
+    │   └── resources/
+    │       ├── application.properties / application-prod.properties
+    │       ├── db/migration/        V1__init.sql (Flyway)
+    │       ├── messages_en.properties, messages_sw.properties
+    │       ├── static/              css/theme.css, js/, img/
+    │       └── templates/           layout/, auth/, dashboard/, events/ (detail, tabs fragments), rsvp/, admin/, error/
+    └── test/java/com/eventplanner/  service/BudgetServiceTest, controller/EventControllerIT, ...
+</code></pre>
+<p><em><code>security</code> and <code>integration</code> are sub-packages added to the required list to keep <code>config</code> and <code>service</code> clean.</em></p>
+<h3>6.3 Design patterns</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Where used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MVC</strong></td>
+<td>Thymeleaf views (View), controllers (Controller), entities/DTOs (Model).</td>
+</tr>
+<tr>
+<td><strong>Repository</strong></td>
+<td>Spring Data JPA interfaces hide all persistence details.</td>
+</tr>
+<tr>
+<td><strong>DTO</strong></td>
+<td><code>record</code> request/response objects; entities never leave the service layer.</td>
+</tr>
+<tr>
+<td><strong>Service Layer</strong></td>
+<td>Interface + implementation (<code>BudgetService</code> / <code>BudgetServiceImpl</code>) holds all business rules; easy to mock.</td>
+</tr>
+<tr>
+<td><strong>Singleton</strong></td>
+<td>Spring beans are singletons by default. <code>AppProperties</code> (<code>@ConfigurationProperties</code>) is the single source of configuration: base URL, notification mode, provider keys.</td>
+</tr>
+<tr>
+<td><strong>Strategy / Factory</strong> (supporting)</td>
+<td><code>NotificationService</code> implementations chosen by channel via a <code>Map&lt;Channel, NotificationService&gt;</code> dispatcher.</td>
+</tr>
+<tr>
+<td><strong>Adapter</strong> (supporting)</td>
+<td>Each external API is wrapped so providers can be swapped without touching business code.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>6.4 OOP principles in the code</h3>
+<p><strong>Encapsulation:</strong> private fields with getters/setters, business rules inside entities and services (e.g. <code>Guest.respond(...)</code>).</p>
+<p><strong>Inheritance:</strong> all entities extend <code>BaseEntity</code>:</p>
+<pre><code class="language-java">@MappedSuperclass
+@Getter @Setter
+public abstract class BaseEntity {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = &#34;created_at&#34;, nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = &#34;updated_at&#34;, nullable = false)
+    private LocalDateTime updatedAt;
+
+    @PrePersist void onCreate() { createdAt = updatedAt = LocalDateTime.now(); }
+    @PreUpdate  void onUpdate() { updatedAt = LocalDateTime.now(); }
+}
+</code></pre>
+<p><strong>Polymorphism:</strong> one interface, many channels:</p>
+<pre><code class="language-java">public interface NotificationService {
+    Channel channel();
+    NotificationResult send(NotificationRequest request);   // never throws; returns SENT / FAILED(reason)
+}
+
+@Service @ConditionalOnProperty(name = &#34;app.notifications.mode&#34;, havingValue = &#34;live&#34;)
+class SmsNotificationService implements NotificationService { /* Africa&#39;s Talking */ }
+
+@Service @ConditionalOnProperty(name = &#34;app.notifications.mode&#34;, havingValue = &#34;mock&#34;, matchIfMissing = true)
+class MockNotificationService implements NotificationService { /* logs message, returns SENT */ }
+
+@Component
+class NotificationDispatcher {
+    private final Map&lt;Channel, NotificationService&gt; byChannel;
+    NotificationDispatcher(List&lt;NotificationService&gt; services) {
+        this.byChannel = services.stream().collect(Collectors.toMap(NotificationService::channel, s -&gt; s));
+    }
+    NotificationResult dispatch(Channel ch, NotificationRequest req) { return byChannel.get(ch).send(req); }
+}
+</code></pre>
+<p><em>(In mock mode the <code>MockNotificationService</code> registers one bean per channel, or accepts a channel via constructor; implement as three small subclasses.)</em></p>
+<hr>
+<h2>7. Database Design</h2>
+<h3>7.1 ERD</h3>
+<pre class="mermaid">erDiagram
+    USERS ||--o{ EVENTS : owns
+    EVENTS ||--o{ BUDGET_ITEMS : has
+    EVENTS ||--o{ GUESTS : invites
+    EVENTS ||--o{ TASKS : has
+    USERS ||--o{ PASSWORD_RESET_TOKENS : requests
+
+    USERS {
+        bigint id PK
+        varchar full_name
+        varchar email UK
+        varchar phone
+        varchar password_hash
+        varchar role
+        boolean enabled
+        datetime created_at
+        datetime updated_at
+    }
+    EVENTS {
+        bigint id PK
+        bigint user_id FK
+        varchar title
+        varchar event_type
+        date event_date
+        time event_time
+        varchar location
+        text description
+        decimal total_budget
+        char currency
+        datetime created_at
+        datetime updated_at
+    }
+    BUDGET_ITEMS {
+        bigint id PK
+        bigint event_id FK
+        varchar item_name
+        varchar category
+        decimal cost
+        varchar notes
+        datetime created_at
+        datetime updated_at
+    }
+    GUESTS {
+        bigint id PK
+        bigint event_id FK
+        varchar full_name
+        varchar phone
+        varchar email
+        varchar status
+        int party_size
+        char rsvp_token UK
+        varchar rsvp_message
+        datetime responded_at
+        datetime last_reminder_at
+        datetime created_at
+        datetime updated_at
+    }
+    TASKS {
+        bigint id PK
+        bigint event_id FK
+        varchar title
+        date due_date
+        boolean completed
+        datetime created_at
+        datetime updated_at
+    }
+    PASSWORD_RESET_TOKENS {
+        bigint id PK
+        bigint user_id FK
+        char token_hash UK
+        datetime expires_at
+        boolean used
+    }
+</pre>
+<h3>7.2 Table summary</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>PK</th>
+<th>FKs</th>
+<th>Relationship</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>users</code></td>
+<td><code>id</code></td>
+<td>none</td>
+<td>1 User → N Events</td>
+<td><code>email</code> unique; <code>password_hash</code> is BCrypt.</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td><code>id</code></td>
+<td><code>user_id → users.id</code> (ON DELETE CASCADE)</td>
+<td>1 Event → N BudgetItems, Guests, Tasks</td>
+<td>Status is derived from <code>event_date</code>.</td>
+</tr>
+<tr>
+<td><code>budget_items</code></td>
+<td><code>id</code></td>
+<td><code>event_id → events.id</code> (CASCADE)</td>
+<td>N : 1 Event</td>
+<td><code>cost</code> ≥ 0.</td>
+</tr>
+<tr>
+<td><code>guests</code></td>
+<td><code>id</code></td>
+<td><code>event_id → events.id</code> (CASCADE)</td>
+<td>N : 1 Event</td>
+<td><code>rsvp_token</code> unique (UUID); unique <code>(event_id, phone)</code>.</td>
+</tr>
+<tr>
+<td><code>tasks</code></td>
+<td><code>id</code></td>
+<td><code>event_id → events.id</code> (CASCADE)</td>
+<td>N : 1 Event</td>
+<td></td>
+</tr>
+<tr>
+<td><code>password_reset_tokens</code> <em>(supporting)</em></td>
+<td><code>id</code></td>
+<td><code>user_id → users.id</code> (CASCADE)</td>
+<td>N : 1 User</td>
+<td>Needed for Forgot Password; stores SHA-256 hash only.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>7.3 SQL (MySQL 8 / TiDB, Flyway <code>V1__init.sql</code>)</h3>
+<pre><code class="language-sql">CREATE TABLE users (
+  id            BIGINT AUTO_INCREMENT PRIMARY KEY,
+  full_name     VARCHAR(100) NOT NULL,
+  email         VARCHAR(150) NOT NULL,
+  phone         VARCHAR(20),
+  password_hash VARCHAR(100) NOT NULL,
+  role          VARCHAR(20)  NOT NULL DEFAULT &#39;USER&#39;,
+  enabled       BOOLEAN      NOT NULL DEFAULT TRUE,
+  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT uk_users_email UNIQUE (email)
+);
+
+CREATE TABLE events (
+  id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id      BIGINT        NOT NULL,
+  title        VARCHAR(150)  NOT NULL,
+  event_type   VARCHAR(20)   NOT NULL,
+  event_date   DATE          NOT NULL,
+  event_time   TIME,
+  location     VARCHAR(255),
+  description  TEXT,
+  total_budget DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  currency     CHAR(3)       NOT NULL DEFAULT &#39;TZS&#39;,
+  created_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_events_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT ck_events_budget CHECK (total_budget &gt;= 0)
+);
+CREATE INDEX idx_events_user_date ON events (user_id, event_date);
+
+CREATE TABLE budget_items (
+  id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+  event_id   BIGINT        NOT NULL,
+  item_name  VARCHAR(150)  NOT NULL,
+  category   VARCHAR(20)   NOT NULL,
+  cost       DECIMAL(15,2) NOT NULL,
+  notes      VARCHAR(255),
+  created_at DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_budget_event FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+  CONSTRAINT ck_budget_cost CHECK (cost &gt;= 0)
+);
+CREATE INDEX idx_budget_event ON budget_items (event_id, category);
+
+CREATE TABLE guests (
+  id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+  event_id         BIGINT       NOT NULL,
+  full_name        VARCHAR(120) NOT NULL,
+  phone            VARCHAR(20),
+  email            VARCHAR(150),
+  status           VARCHAR(20)  NOT NULL DEFAULT &#39;PENDING&#39;,
+  party_size       INT          NOT NULL DEFAULT 1,
+  rsvp_token       CHAR(36)     NOT NULL,
+  rsvp_message     VARCHAR(500),
+  responded_at     DATETIME,
+  last_reminder_at DATETIME,
+  created_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_guests_event FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+  CONSTRAINT uk_guests_token UNIQUE (rsvp_token),
+  CONSTRAINT uk_guests_event_phone UNIQUE (event_id, phone),
+  CONSTRAINT ck_guests_party CHECK (party_size BETWEEN 1 AND 20)
+);
+CREATE INDEX idx_guests_event_status ON guests (event_id, status);
+
+CREATE TABLE tasks (
+  id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+  event_id   BIGINT       NOT NULL,
+  title      VARCHAR(200) NOT NULL,
+  due_date   DATE,
+  completed  BOOLEAN      NOT NULL DEFAULT FALSE,
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_tasks_event FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
+);
+CREATE INDEX idx_tasks_event ON tasks (event_id, completed);
+
+CREATE TABLE password_reset_tokens (
+  id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id    BIGINT   NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used       BOOLEAN  NOT NULL DEFAULT FALSE,
+  CONSTRAINT fk_prt_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT uk_prt_hash UNIQUE (token_hash)
+);
+</code></pre>
+<blockquote>
+<p><strong>TiDB note:</strong> TiDB is MySQL-compatible but enforces <code>CHECK</code> constraints only in recent versions, so the same rules <strong>must also be validated in Java</strong> (Bean Validation + service checks). Enums are stored as <code>VARCHAR</code> with <code>@Enumerated(EnumType.STRING)</code> to avoid Hibernate/MySQL <code>ENUM</code> mapping issues. Use <code>spring.jpa.hibernate.ddl-auto=validate</code> and let Flyway own the schema.</p>
+</blockquote>
+<h3>7.4 JPA entities</h3>
+<pre><code class="language-java">public enum Role { USER, ADMIN }
+public enum EventType { WEDDING, SEND_OFF, BIRTHDAY, GRADUATION, CORPORATE, OTHER }
+public enum EventStatus { UPCOMING, ONGOING, COMPLETED }          // derived
+public enum ExpenseCategory { VENUE, FOOD, DECOR, MUSIC, CAKE, TRANSPORT, ATTIRE, PHOTOGRAPHY, OTHER }
+public enum RsvpStatus { PENDING, ATTENDING, DECLINED, MAYBE }
+public enum Channel { SMS, EMAIL, WHATSAPP }
+</code></pre>
+<pre><code class="language-java">@Entity @Table(name = &#34;users&#34;)
+@Getter @Setter
+public class User extends BaseEntity {
+    @Column(name = &#34;full_name&#34;, nullable = false, length = 100) private String fullName;
+    @Column(nullable = false, unique = true, length = 150)       private String email;
+    @Column(length = 20)                                          private String phone;
+    @Column(name = &#34;password_hash&#34;, nullable = false)             private String passwordHash;
+    @Enumerated(EnumType.STRING) @Column(nullable = false)        private Role role = Role.USER;
+    @Column(nullable = false)                                     private boolean enabled = true;
+
+    @OneToMany(mappedBy = &#34;owner&#34;, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List&lt;Event&gt; events = new ArrayList&lt;&gt;();
+}
+</code></pre>
+<pre><code class="language-java">@Entity @Table(name = &#34;events&#34;)
+@Getter @Setter
+public class Event extends BaseEntity {
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &#34;user_id&#34;, nullable = false)
+    private User owner;
+
+    @Column(nullable = false, length = 150)                       private String title;
+    @Enumerated(EnumType.STRING) @Column(name = &#34;event_type&#34;, nullable = false) private EventType type;
+    @Column(name = &#34;event_date&#34;, nullable = false)                private LocalDate eventDate;
+    @Column(name = &#34;event_time&#34;)                                  private LocalTime eventTime;
+    private String location;
+    @Column(columnDefinition = &#34;TEXT&#34;)                            private String description;
+    @Column(name = &#34;total_budget&#34;, nullable = false, precision = 15, scale = 2)
+    private BigDecimal totalBudget = BigDecimal.ZERO;
+    @Column(length = 3, nullable = false)                         private String currency = &#34;TZS&#34;;
+
+    @OneToMany(mappedBy = &#34;event&#34;, cascade = CascadeType.ALL, orphanRemoval = true) private List&lt;BudgetItem&gt; budgetItems = new ArrayList&lt;&gt;();
+    @OneToMany(mappedBy = &#34;event&#34;, cascade = CascadeType.ALL, orphanRemoval = true) private List&lt;Guest&gt; guests = new ArrayList&lt;&gt;();
+    @OneToMany(mappedBy = &#34;event&#34;, cascade = CascadeType.ALL, orphanRemoval = true) private List&lt;Task&gt; tasks = new ArrayList&lt;&gt;();
+
+    public EventStatus getStatus() {
+        LocalDate today = LocalDate.now(ZoneId.of(&#34;Africa/Dar_es_Salaam&#34;));
+        if (eventDate.isAfter(today)) return EventStatus.UPCOMING;
+        return eventDate.isEqual(today) ? EventStatus.ONGOING : EventStatus.COMPLETED;
+    }
+}
+</code></pre>
+<pre><code class="language-java">@Entity @Table(name = &#34;budget_items&#34;)
+@Getter @Setter
+public class BudgetItem extends BaseEntity {
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = &#34;event_id&#34;, nullable = false)
+    private Event event;
+    @Column(name = &#34;item_name&#34;, nullable = false, length = 150)   private String itemName;
+    @Enumerated(EnumType.STRING) @Column(nullable = false)        private ExpenseCategory category;
+    @Column(nullable = false, precision = 15, scale = 2)          private BigDecimal cost;
+    @Column(length = 255)                                         private String notes;
+}
+</code></pre>
+<pre><code class="language-java">@Entity @Table(name = &#34;guests&#34;)
+@Getter @Setter
+public class Guest extends BaseEntity {
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = &#34;event_id&#34;, nullable = false)
+    private Event event;
+    @Column(name = &#34;full_name&#34;, nullable = false, length = 120)   private String fullName;
+    @Column(length = 20)                                          private String phone;
+    @Column(length = 150)                                         private String email;
+    @Enumerated(EnumType.STRING) @Column(nullable = false)        private RsvpStatus status = RsvpStatus.PENDING;
+    @Column(name = &#34;party_size&#34;, nullable = false)                private int partySize = 1;
+    @Column(name = &#34;rsvp_token&#34;, nullable = false, unique = true, updatable = false, length = 36)
+    private String rsvpToken;
+    @Column(name = &#34;rsvp_message&#34;, length = 500)                  private String rsvpMessage;
+    @Column(name = &#34;responded_at&#34;)                                private LocalDateTime respondedAt;
+    @Column(name = &#34;last_reminder_at&#34;)                            private LocalDateTime lastReminderAt;
+
+    @PrePersist void generateToken() { if (rsvpToken == null) rsvpToken = UUID.randomUUID().toString(); }
+
+    public void respond(RsvpStatus newStatus, Integer size, String message) {   // encapsulated rule
+        if (newStatus == RsvpStatus.PENDING) throw new IllegalArgumentException(&#34;Cannot respond with PENDING&#34;);
+        this.status = newStatus;
+        this.partySize = (newStatus == RsvpStatus.ATTENDING &amp;&amp; size != null) ? size : this.partySize;
+        this.rsvpMessage = message;
+        this.respondedAt = LocalDateTime.now();
+    }
+}
+</code></pre>
+<pre><code class="language-java">@Entity @Table(name = &#34;tasks&#34;)
+@Getter @Setter
+public class Task extends BaseEntity {
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = &#34;event_id&#34;, nullable = false)
+    private Event event;
+    @Column(nullable = false, length = 200) private String title;
+    @Column(name = &#34;due_date&#34;)              private LocalDate dueDate;
+    @Column(nullable = false)               private boolean completed = false;
+}
+</code></pre>
+<h3>7.5 Key repository queries</h3>
+<pre><code class="language-java">public interface BudgetItemRepository extends JpaRepository&lt;BudgetItem, Long&gt; {
+    @Query(&#34;select coalesce(sum(b.cost), 0) from BudgetItem b where b.event.id = :eventId&#34;)
+    BigDecimal sumCostByEventId(@Param(&#34;eventId&#34;) Long eventId);
+
+    @Query(&#34;select b.category as category, sum(b.cost) as total from BudgetItem b &#34; +
+           &#34;where b.event.id = :eventId group by b.category&#34;)
+    List&lt;CategoryTotal&gt; totalsByCategory(@Param(&#34;eventId&#34;) Long eventId);
+}
+
+public interface GuestRepository extends JpaRepository&lt;Guest, Long&gt; {
+    Optional&lt;Guest&gt; findByRsvpToken(String token);
+
+    @Query(&#34;select g.status as status, count(g) as guests, coalesce(sum(g.partySize),0) as heads &#34; +
+           &#34;from Guest g where g.event.id = :eventId group by g.status&#34;)
+    List&lt;StatusCount&gt; countByStatus(@Param(&#34;eventId&#34;) Long eventId);
+
+    Page&lt;Guest&gt; findByEventIdAndFullNameContainingIgnoreCase(Long eventId, String q, Pageable p);
+}
+
+public interface EventRepository extends JpaRepository&lt;Event, Long&gt; {
+    Optional&lt;Event&gt; findByIdAndOwnerId(Long id, Long ownerId);      // ownership enforced in the query
+}
+</code></pre>
+<hr>
+<h2>8. REST API Design</h2>
+<p><strong>Conventions</strong></p>
+<ul>
+<li>Base path <code>/api</code>, JSON (<code>application/json</code>), UTF-8. Authentication: <code>Authorization: Bearer &lt;JWT&gt;</code> (obtained from login). Web (Thymeleaf) pages use session + CSRF; <code>/api/**</code> is stateless with its own <code>SecurityFilterChain</code>.</li>
+<li>All resources are scoped to the authenticated user. Foreign resource → <strong>404</strong>.</li>
+<li>Money fields are JSON numbers with 2 decimals. Dates <code>yyyy-MM-dd</code>, times <code>HH:mm</code>, timestamps ISO-8601.</li>
+<li>Lists accept <code>page</code> (0-based), <code>size</code>, <code>sort</code>.</li>
+</ul>
+<p><strong>Standard error envelope</strong> (produced by <code>GlobalExceptionHandler</code>):</p>
+<pre><code class="language-json">{
+  &#34;timestamp&#34;: &#34;2026-11-27T09:15:30+03:00&#34;,
+  &#34;status&#34;: 400,
+  &#34;code&#34;: &#34;VALIDATION_ERROR&#34;,
+  &#34;message&#34;: &#34;Validation failed&#34;,
+  &#34;path&#34;: &#34;/api/events&#34;,
+  &#34;errors&#34;: [ { &#34;field&#34;: &#34;eventDate&#34;, &#34;message&#34;: &#34;Date cannot be in the past&#34; } ]
+}
+</code></pre>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th><code>code</code></th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400</td>
+<td><code>VALIDATION_ERROR</code></td>
+<td>Bean Validation or business validation failed</td>
+</tr>
+<tr>
+<td>401</td>
+<td><code>UNAUTHENTICATED</code></td>
+<td>Missing/invalid/expired JWT or bad credentials</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>FORBIDDEN</code></td>
+<td>Role not allowed (e.g. non-admin on <code>/api/admin/**</code>)</td>
+</tr>
+<tr>
+<td>404</td>
+<td><code>NOT_FOUND</code></td>
+<td>Resource does not exist or belongs to someone else</td>
+</tr>
+<tr>
+<td>409</td>
+<td><code>DUPLICATE_EMAIL</code>, <code>BUDGET_EXCEEDED</code></td>
+<td>Conflict</td>
+</tr>
+<tr>
+<td>429</td>
+<td><code>RATE_LIMITED</code></td>
+<td>Too many requests (login, public RSVP)</td>
+</tr>
+<tr>
+<td>500</td>
+<td><code>INTERNAL_ERROR</code></td>
+<td>Unexpected (no stack trace leaked)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>8.1 Endpoint catalogue</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Auth</th>
+<th>Request body</th>
+<th>Success</th>
+<th>Errors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/register</code></td>
+<td>Public</td>
+<td><code>{fullName,email,phone,password}</code></td>
+<td><strong>201</strong> <code>{id,fullName,email,role}</code></td>
+<td>400, 409 <code>DUPLICATE_EMAIL</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/login</code></td>
+<td>Public</td>
+<td><code>{email,password}</code></td>
+<td><strong>200</strong> <code>{accessToken,tokenType,expiresIn,user}</code></td>
+<td>400, 401, 429</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/logout</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>204</strong> (client discards token; optional token deny-list)</td>
+<td>401</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/forgot-password</code></td>
+<td>Public</td>
+<td><code>{email}</code></td>
+<td><strong>202</strong> <code>{message}</code> (always same)</td>
+<td>400, 429</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/reset-password</code></td>
+<td>Public</td>
+<td><code>{token,newPassword}</code></td>
+<td><strong>200</strong> <code>{message}</code></td>
+<td>400 invalid/expired token</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/events</code></td>
+<td>User</td>
+<td>query: <code>q,type,status,from,to,page,size</code></td>
+<td><strong>200</strong> page of events</td>
+<td>401</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/events</code></td>
+<td>User</td>
+<td>event JSON</td>
+<td><strong>201</strong> event + <code>Location</code> header</td>
+<td>400, 401</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/events/{id}</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>200</strong> event + summary counts</td>
+<td>401, 404</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/events/{id}</code></td>
+<td>User</td>
+<td>event JSON</td>
+<td><strong>200</strong> event</td>
+<td>400, 401, 404</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/events/{id}</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>204</strong></td>
+<td>401, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/events/{id}/budget</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>200</strong> list of expenses</td>
+<td>401, 404</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/events/{id}/budget</code></td>
+<td>User</td>
+<td><code>{itemName,category,cost,notes,confirmOverBudget}</code></td>
+<td><strong>201</strong> expense + summary</td>
+<td>400, 404, 409 <code>BUDGET_EXCEEDED</code></td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/budget/{itemId}</code></td>
+<td>User</td>
+<td>same as above</td>
+<td><strong>200</strong> expense + summary</td>
+<td>400, 404, 409</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/budget/{itemId}</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>204</strong></td>
+<td>404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/events/{id}/budget/summary</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>200</strong> summary (below)</td>
+<td>404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/events/{id}/budget/report.pdf</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>200</strong> <code>application/pdf</code></td>
+<td>404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/events/{id}/tasks</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>200</strong> list</td>
+<td>404</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/events/{id}/tasks</code></td>
+<td>User</td>
+<td><code>{title,dueDate}</code></td>
+<td><strong>201</strong> task</td>
+<td>400, 404</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/tasks/{taskId}</code></td>
+<td>User</td>
+<td><code>{title,dueDate,completed}</code></td>
+<td><strong>200</strong> task</td>
+<td>400, 404</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/tasks/{taskId}</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>204</strong></td>
+<td>404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/events/{id}/guests</code></td>
+<td>User</td>
+<td>query: <code>q,status,page,size</code></td>
+<td><strong>200</strong> page of guests</td>
+<td>404</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/events/{id}/guests</code></td>
+<td>User</td>
+<td><code>{fullName,phone,email,partySize}</code></td>
+<td><strong>201</strong> guest (incl. <code>rsvpUrl</code>)</td>
+<td>400, 404, 409 duplicate phone</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/events/{id}/guests/import</code></td>
+<td>User</td>
+<td><code>multipart/form-data</code> file=<code>guests.csv</code></td>
+<td><strong>200</strong> <code>{imported,skipped,errors:[{row,reason}]}</code></td>
+<td>400 bad file/size, 404</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/guests/{id}</code></td>
+<td>User</td>
+<td><code>{fullName,phone,email,partySize}</code></td>
+<td><strong>200</strong> guest</td>
+<td>400, 404</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/guests/{id}</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>204</strong></td>
+<td>404</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/guests/{id}/rsvp</code></td>
+<td>User</td>
+<td><code>{status,partySize,message}</code> (organiser records a response manually, e.g. guest phoned in)</td>
+<td><strong>200</strong> guest</td>
+<td>400, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/events/{id}/guests/stats</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>200</strong> stats (below)</td>
+<td>404</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/events/{id}/guests/remind</code></td>
+<td>User</td>
+<td><code>{channel,guestIds?}</code> (default: all PENDING/MAYBE)</td>
+<td><strong>200</strong> <code>{sent,failed,failures:[{guestId,rsvpUrl,reason}]}</code></td>
+<td>400, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/events/{id}/guests/export?format=pdf|xlsx&amp;status=</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>200</strong> file</td>
+<td>400, 404</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/events/{id}/calendar</code></td>
+<td>User</td>
+<td>none</td>
+<td><strong>200</strong> <code>{calendarEventId,htmlLink}</code></td>
+<td>404, 502 <code>CALENDAR_UNAVAILABLE</code> (fallback <code>.ics</code>)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/public/rsvp/{token}</code></td>
+<td><strong>Public</strong></td>
+<td>none</td>
+<td><strong>200</strong> <code>{guestName,status,event:{title,type,date,time,location,description}}</code></td>
+<td>404</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/public/rsvp/{token}</code></td>
+<td><strong>Public</strong></td>
+<td><code>{status,partySize,message}</code></td>
+<td><strong>200</strong> <code>{status,message:&quot;Thank you&quot;}</code></td>
+<td>400, 404, 409 event already completed, 429</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/admin/users</code></td>
+<td>Admin</td>
+<td>query: <code>q,page,size</code></td>
+<td><strong>200</strong> page of users</td>
+<td>403</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/admin/users/{id}</code></td>
+<td>Admin</td>
+<td><code>{enabled}</code></td>
+<td><strong>200</strong> user</td>
+<td>403, 404</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/admin/users/{id}</code></td>
+<td>Admin</td>
+<td>none</td>
+<td><strong>204</strong></td>
+<td>403, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/admin/stats</code></td>
+<td>Admin</td>
+<td>none</td>
+<td><strong>200</strong> system stats</td>
+<td>403</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>8.2 Key request/response examples</h3>
+<p><strong>Register</strong></p>
+<pre><code class="language-http">POST /api/auth/register
+{ &#34;fullName&#34;: &#34;Neema Mushi&#34;, &#34;email&#34;: &#34;neema@example.com&#34;, &#34;phone&#34;: &#34;0712345678&#34;, &#34;password&#34;: &#34;Harusi2026&#34; }
+</code></pre>
+<pre><code class="language-json">201 { &#34;id&#34;: 14, &#34;fullName&#34;: &#34;Neema Mushi&#34;, &#34;email&#34;: &#34;neema@example.com&#34;, &#34;role&#34;: &#34;USER&#34; }
+</code></pre>
+<p><strong>Login</strong></p>
+<pre><code class="language-json">POST /api/auth/login   { &#34;email&#34;: &#34;neema@example.com&#34;, &#34;password&#34;: &#34;Harusi2026&#34; }
+200 { &#34;accessToken&#34;: &#34;eyJhbGciOi...&#34;, &#34;tokenType&#34;: &#34;Bearer&#34;, &#34;expiresIn&#34;: 3600,
+      &#34;user&#34;: { &#34;id&#34;: 14, &#34;fullName&#34;: &#34;Neema Mushi&#34;, &#34;role&#34;: &#34;USER&#34; } }
+401 { &#34;status&#34;: 401, &#34;code&#34;: &#34;UNAUTHENTICATED&#34;, &#34;message&#34;: &#34;Invalid email or password&#34; }
+</code></pre>
+<p><strong>Create event</strong></p>
+<pre><code class="language-json">POST /api/events
+{ &#34;title&#34;: &#34;Harusi ya Neema &amp; Baraka&#34;, &#34;type&#34;: &#34;WEDDING&#34;, &#34;eventDate&#34;: &#34;2027-03-20&#34;, &#34;eventTime&#34;: &#34;14:00&#34;,
+  &#34;location&#34;: &#34;Mlimani City Conference Hall, Dar es Salaam&#34;, &#34;description&#34;: &#34;Reception follows ceremony&#34;,
+  &#34;totalBudget&#34;: 15000000.00 }
+
+201 { &#34;id&#34;: 7, &#34;title&#34;: &#34;Harusi ya Neema &amp; Baraka&#34;, &#34;type&#34;: &#34;WEDDING&#34;, &#34;status&#34;: &#34;UPCOMING&#34;,
+      &#34;eventDate&#34;: &#34;2027-03-20&#34;, &#34;eventTime&#34;: &#34;14:00&#34;, &#34;location&#34;: &#34;Mlimani City Conference Hall, Dar es Salaam&#34;,
+      &#34;totalBudget&#34;: 15000000.00, &#34;currency&#34;: &#34;TZS&#34; }
+
+400 { &#34;status&#34;: 400, &#34;code&#34;: &#34;VALIDATION_ERROR&#34;, &#34;message&#34;: &#34;Validation failed&#34;,
+      &#34;errors&#34;: [ { &#34;field&#34;: &#34;eventDate&#34;, &#34;message&#34;: &#34;Date cannot be in the past&#34; },
+                  { &#34;field&#34;: &#34;totalBudget&#34;, &#34;message&#34;: &#34;Budget cannot be negative&#34; } ] }
+</code></pre>
+<p><strong>Add expense (over-budget handling)</strong></p>
+<pre><code class="language-json">POST /api/events/7/budget
+{ &#34;itemName&#34;: &#34;Venue deposit&#34;, &#34;category&#34;: &#34;VENUE&#34;, &#34;cost&#34;: 6000000.00, &#34;confirmOverBudget&#34;: false }
+
+201 { &#34;id&#34;: 31, &#34;itemName&#34;: &#34;Venue deposit&#34;, &#34;category&#34;: &#34;VENUE&#34;, &#34;cost&#34;: 6000000.00,
+      &#34;summary&#34;: { &#34;totalBudget&#34;: 15000000.00, &#34;totalSpent&#34;: 6000000.00, &#34;remaining&#34;: 9000000.00,
+                   &#34;percentUsed&#34;: 40.00, &#34;overBudget&#34;: false } }
+
+409 { &#34;status&#34;: 409, &#34;code&#34;: &#34;BUDGET_EXCEEDED&#34;,
+      &#34;message&#34;: &#34;This expense exceeds the budget by TZS 1,500,000.00&#34;,
+      &#34;details&#34;: { &#34;totalBudget&#34;: 15000000.00, &#34;totalSpentAfter&#34;: 16500000.00, &#34;exceedsBy&#34;: 1500000.00 } }
+</code></pre>
+<p><strong>Budget summary</strong> <code>GET /api/events/7/budget/summary</code></p>
+<pre><code class="language-json">200 { &#34;eventId&#34;: 7, &#34;currency&#34;: &#34;TZS&#34;,
+      &#34;totalBudget&#34;: 15000000.00, &#34;totalSpent&#34;: 6000000.00, &#34;remaining&#34;: 9000000.00,
+      &#34;percentUsed&#34;: 40.00, &#34;overBudget&#34;: false,
+      &#34;byCategory&#34;: [ { &#34;category&#34;: &#34;VENUE&#34;, &#34;total&#34;: 4000000.00, &#34;percent&#34;: 66.67 },
+                      { &#34;category&#34;: &#34;FOOD&#34;,  &#34;total&#34;: 2000000.00, &#34;percent&#34;: 33.33 } ] }
+</code></pre>
+<p><strong>Guest stats</strong> <code>GET /api/events/7/guests/stats</code></p>
+<pre><code class="language-json">200 { &#34;invited&#34;: 250, &#34;pending&#34;: 90, &#34;attending&#34;: 120, &#34;declined&#34;: 25, &#34;maybe&#34;: 15,
+      &#34;attendingHeadCount&#34;: 188, &#34;responseRatePercent&#34;: 64.00 }
+</code></pre>
+<p><strong>Public RSVP</strong></p>
+<pre><code class="language-json">GET  /api/public/rsvp/3f2b8c1e-5a9d-4c7e-9f11-0a1b2c3d4e5f
+200 { &#34;guestName&#34;: &#34;Mzee Juma&#34;, &#34;status&#34;: &#34;PENDING&#34;, &#34;partySize&#34;: 2,
+      &#34;event&#34;: { &#34;title&#34;: &#34;Harusi ya Neema &amp; Baraka&#34;, &#34;type&#34;: &#34;WEDDING&#34;, &#34;date&#34;: &#34;2027-03-20&#34;,
+                 &#34;time&#34;: &#34;14:00&#34;, &#34;location&#34;: &#34;Mlimani City Conference Hall&#34;, &#34;description&#34;: &#34;...&#34; } }
+
+POST /api/public/rsvp/3f2b8c1e-5a9d-4c7e-9f11-0a1b2c3d4e5f
+{ &#34;status&#34;: &#34;ATTENDING&#34;, &#34;partySize&#34;: 2, &#34;message&#34;: &#34;Tunafurahi kuja!&#34; }
+200 { &#34;status&#34;: &#34;ATTENDING&#34;, &#34;message&#34;: &#34;Thank you&#34; }
+404 { &#34;status&#34;: 404, &#34;code&#34;: &#34;NOT_FOUND&#34;, &#34;message&#34;: &#34;This invitation link is not valid&#34; }
+</code></pre>
+<p><strong>Remind guests</strong></p>
+<pre><code class="language-json">POST /api/events/7/guests/remind   { &#34;channel&#34;: &#34;SMS&#34; }
+200 { &#34;sent&#34;: 88, &#34;failed&#34;: 2,
+      &#34;failures&#34;: [ { &#34;guestId&#34;: 55, &#34;rsvpUrl&#34;: &#34;https://app.example.com/rsvp/9a...&#34;, &#34;reason&#34;: &#34;Invalid phone number&#34; } ] }
+</code></pre>
+<hr>
+<h2>9. External API Integrations</h2>
+<p><strong>Global rule:</strong> every integration sits behind an interface, is switchable by <code>app.notifications.mode=mock|live</code>, runs asynchronously (<code>@Async</code>) with a short timeout (5 s), never blocks or breaks the user's main action, and returns a <code>NotificationResult(SENT|FAILED, reason)</code>. A failure is always shown to the organiser together with a <strong>copy-able RSVP link</strong>.</p>
+<p>Shared properties:</p>
+<pre><code class="language-properties">app.base-url=https://eventplanner.example.com
+app.notifications.mode=mock
+</code></pre>
+<h3>A. SMS: Africa's Talking (recommended) or Twilio</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What it does</strong></td>
+<td>Sends SMS invitations/reminders to guests, e.g. <em>&quot;Karibu Harusi ya Neema &amp; Baraka, 20 Machi 2027, Mlimani City. Thibitisha ushiriki wako: https://…/rsvp/{token}&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>SMS reaches every phone, including feature phones and users without data. Africa's Talking supports Tanzanian networks and local pricing and has a free <strong>sandbox</strong> for development; Twilio's free trial is limited (typically only verified numbers), which makes it weaker for a Tanzanian audience. <em>Check current pricing and Tanzania sender-ID registration requirements before launch.</em></td>
+</tr>
+<tr>
+<td><strong>Free tier</strong></td>
+<td>Africa's Talking sandbox (simulator, no real delivery) for dev/demo; production is pay-as-you-go.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong><code>application.properties</code></strong></p>
+<pre><code class="language-properties">sms.provider=africastalking
+sms.at.username=sandbox                      # your AT username in production
+sms.at.api-key=${AT_API_KEY}
+sms.at.base-url=https://api.sandbox.africastalking.com/version1/messaging   # production: https://api.africastalking.com/version1/messaging
+sms.at.sender-id=                            # optional approved sender ID
+</code></pre>
+<p><strong>Service class</strong> (uses Spring 6.1 <code>RestClient</code>, no vendor SDK needed)</p>
+<pre><code class="language-java">@Service
+@ConditionalOnProperty(name = &#34;app.notifications.mode&#34;, havingValue = &#34;live&#34;)
+public class SmsNotificationService implements NotificationService {
+
+    private final RestClient client;
+    private final String username, apiKey, senderId;
+
+    public SmsNotificationService(RestClient.Builder builder,
+            @Value(&#34;${sms.at.base-url}&#34;) String url,
+            @Value(&#34;${sms.at.username}&#34;) String username,
+            @Value(&#34;${sms.at.api-key}&#34;) String apiKey,
+            @Value(&#34;${sms.at.sender-id:}&#34;) String senderId) {
+        this.client = builder.baseUrl(url).build();
+        this.username = username; this.apiKey = apiKey; this.senderId = senderId;
+    }
+
+    @Override public Channel channel() { return Channel.SMS; }
+
+    @Override
+    public NotificationResult send(NotificationRequest r) {
+        try {
+            MultiValueMap&lt;String, String&gt; form = new LinkedMultiValueMap&lt;&gt;();
+            form.add(&#34;username&#34;, username);
+            form.add(&#34;to&#34;, r.recipient());                 // E.164, e.g. +255712345678
+            form.add(&#34;message&#34;, r.body());
+            if (!senderId.isBlank()) form.add(&#34;from&#34;, senderId);
+
+            client.post()
+                  .header(&#34;apiKey&#34;, apiKey)
+                  .header(&#34;Accept&#34;, &#34;application/json&#34;)
+                  .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                  .body(form)
+                  .retrieve()
+                  .toBodilessEntity();
+            return NotificationResult.sent();
+        } catch (Exception ex) {
+            log.warn(&#34;SMS failed for {}: {}&#34;, r.recipient(), ex.getMessage());
+            return NotificationResult.failed(&#34;SMS provider unavailable&#34;);
+        }
+    }
+}
+</code></pre>
+<p><strong>Fallback:</strong> on <code>FAILED</code>, UI shows <em>&quot;SMS could not be sent. Copy link&quot;</em> with a copy button per guest, plus a <code>wa.me</code> share link. In mock mode the message is only logged, so demos work offline and cost nothing.</p>
+<h3>B. Email: JavaMailSender (Spring Mail) recommended, SendGrid optional</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What it does</strong></td>
+<td>Sends invitation emails, reminders, and password-reset emails.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Needed for Forgot Password (AUTH-04) regardless of SMS. <code>JavaMailSender</code> works with any SMTP provider (Gmail app password, Brevo, Mailtrap for testing), so it has no vendor lock-in. SendGrid's free-plan terms have changed in the past, so verify them before choosing it; the <code>EmailNotificationService</code> interface lets you swap later.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-boot-starter-mail&lt;/artifactId&gt;
+&lt;/dependency&gt;
+</code></pre>
+<pre><code class="language-properties">spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=${MAIL_USER}
+spring.mail.password=${MAIL_APP_PASSWORD}
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+spring.mail.properties.mail.smtp.connectiontimeout=5000
+spring.mail.properties.mail.smtp.timeout=5000
+app.mail.from=no-reply@eventplanner.example.com
+</code></pre>
+<pre><code class="language-java">@Service
+@ConditionalOnProperty(name = &#34;app.notifications.mode&#34;, havingValue = &#34;live&#34;)
+public class EmailNotificationService implements NotificationService {
+    private final JavaMailSender mailSender;
+    @Value(&#34;${app.mail.from}&#34;) private String from;
+
+    @Override public Channel channel() { return Channel.EMAIL; }
+
+    @Override
+    public NotificationResult send(NotificationRequest r) {
+        try {
+            MimeMessage msg = mailSender.createMimeMessage();
+            MimeMessageHelper h = new MimeMessageHelper(msg, true, &#34;UTF-8&#34;);
+            h.setFrom(from);
+            h.setTo(r.recipient());
+            h.setSubject(r.subject());
+            h.setText(r.body(), r.html());                 // HTML body rendered from a Thymeleaf template
+            r.attachment().ifPresent(a -&gt; h.addAttachment(&#34;event.ics&#34;, a));  // optional calendar invite
+            mailSender.send(msg);
+            return NotificationResult.sent();
+        } catch (Exception ex) {
+            return NotificationResult.failed(&#34;Email could not be sent&#34;);
+        }
+    }
+}
+</code></pre>
+<p><strong>Fallback:</strong> show the RSVP link to copy; for password reset, show a generic message and log the failure for the admin (never reveal whether the email exists).</p>
+<h3>C. Calendar: Google Calendar API</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What it does</strong></td>
+<td>Adds the event to the organiser's Google Calendar with a popup reminder <strong>1 day before</strong> (1440 minutes).</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Organisers already live in their calendar; this removes manual re-entry and gives free reminders.</td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td>Google Calendar API is free within quota. Requires a Google Cloud project, Calendar API enabled and OAuth 2.0 client (consent screen).</td>
+</tr>
+<tr>
+<td><strong>Priority</strong></td>
+<td>Could/Should: build after Weeks 1–3 are solid.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-xml">&lt;!-- use latest versions from Maven Central --&gt;
+&lt;dependency&gt;&lt;groupId&gt;com.google.api-client&lt;/groupId&gt;&lt;artifactId&gt;google-api-client&lt;/artifactId&gt;&lt;/dependency&gt;
+&lt;dependency&gt;&lt;groupId&gt;com.google.apis&lt;/groupId&gt;&lt;artifactId&gt;google-api-services-calendar&lt;/artifactId&gt;&lt;/dependency&gt;
+&lt;dependency&gt;&lt;groupId&gt;com.google.oauth-client&lt;/groupId&gt;&lt;artifactId&gt;google-oauth-client-jetty&lt;/artifactId&gt;&lt;/dependency&gt;
+&lt;dependency&gt;&lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;&lt;artifactId&gt;spring-boot-starter-oauth2-client&lt;/artifactId&gt;&lt;/dependency&gt;
+</code></pre>
+<pre><code class="language-properties">spring.security.oauth2.client.registration.google.client-id=${GOOGLE_CLIENT_ID}
+spring.security.oauth2.client.registration.google.client-secret=${GOOGLE_CLIENT_SECRET}
+spring.security.oauth2.client.registration.google.scope=openid,email,https://www.googleapis.com/auth/calendar.events
+</code></pre>
+<pre><code class="language-java">@Service
+public class GoogleCalendarServiceImpl implements CalendarService {
+
+    public CalendarLink addToCalendar(Event e, String accessToken) throws IOException, GeneralSecurityException {
+        Calendar calendar = new Calendar.Builder(
+                GoogleNetHttpTransport.newTrustedTransport(), GsonFactory.getDefaultInstance(),
+                req -&gt; req.getHeaders().setAuthorization(&#34;Bearer &#34; + accessToken))
+                .setApplicationName(&#34;Event Planner&#34;).build();
+
+        ZoneId tz = ZoneId.of(&#34;Africa/Dar_es_Salaam&#34;);
+        LocalDateTime start = LocalDateTime.of(e.getEventDate(), e.getEventTime() != null ? e.getEventTime() : LocalTime.of(9, 0));
+
+        com.google.api.services.calendar.model.Event ge = new com.google.api.services.calendar.model.Event()
+            .setSummary(e.getTitle())
+            .setLocation(e.getLocation())
+            .setDescription(e.getDescription())
+            .setStart(new EventDateTime().setDateTime(new DateTime(start.atZone(tz).toInstant().toEpochMilli())).setTimeZone(tz.getId()))
+            .setEnd(new EventDateTime().setDateTime(new DateTime(start.plusHours(4).atZone(tz).toInstant().toEpochMilli())).setTimeZone(tz.getId()))
+            .setReminders(new com.google.api.services.calendar.model.Event.Reminders()
+                .setUseDefault(false)
+                .setOverrides(List.of(new EventReminder().setMethod(&#34;popup&#34;).setMinutes(1440))));   // 1 day before
+
+        var created = calendar.events().insert(&#34;primary&#34;, ge).execute();
+        return new CalendarLink(created.getId(), created.getHtmlLink());
+    }
+}
+</code></pre>
+<p><strong>Fallback:</strong> if Google is unreachable or the user has not connected an account, offer a downloadable <strong><code>.ics</code> file</strong> (generated server-side, works with Google, Apple and Outlook calendars) and attach it to invitation emails.</p>
+<h3>D. Optional: WhatsApp Cloud API</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What it does</strong></td>
+<td>Sends the RSVP link to guests on WhatsApp.</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>WhatsApp is the dominant messaging channel in Tanzania.</td>
+</tr>
+<tr>
+<td><strong>Caveat</strong></td>
+<td>Business-initiated messages must use <strong>pre-approved templates</strong>, require a Meta Business account and verified number, and conversations are priced by Meta after free allowances. Not suitable as the only channel for v1.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-properties">whatsapp.api-url=https://graph.facebook.com
+whatsapp.api-version=v21.0                       # keep configurable; Meta updates versions regularly
+whatsapp.phone-number-id=${WA_PHONE_NUMBER_ID}
+whatsapp.token=${WA_ACCESS_TOKEN}
+whatsapp.template-name=event_invitation
+whatsapp.template-lang=sw
+</code></pre>
+<pre><code class="language-java">@Override
+public NotificationResult send(NotificationRequest r) {
+    try {
+        Map&lt;String, Object&gt; body = Map.of(
+            &#34;messaging_product&#34;, &#34;whatsapp&#34;,
+            &#34;to&#34;, r.recipient().replace(&#34;+&#34;, &#34;&#34;),
+            &#34;type&#34;, &#34;template&#34;,
+            &#34;template&#34;, Map.of(
+                &#34;name&#34;, templateName,
+                &#34;language&#34;, Map.of(&#34;code&#34;, templateLang),
+                &#34;components&#34;, List.of(Map.of(&#34;type&#34;, &#34;body&#34;, &#34;parameters&#34;, List.of(
+                    Map.of(&#34;type&#34;, &#34;text&#34;, &#34;text&#34;, r.guestName()),
+                    Map.of(&#34;type&#34;, &#34;text&#34;, &#34;text&#34;, r.eventTitle()),
+                    Map.of(&#34;type&#34;, &#34;text&#34;, &#34;text&#34;, r.rsvpUrl()))))));
+
+        client.post().uri(&#34;/{v}/{id}/messages&#34;, version, phoneNumberId)
+              .header(&#34;Authorization&#34;, &#34;Bearer &#34; + token)
+              .contentType(MediaType.APPLICATION_JSON).body(body)
+              .retrieve().toBodilessEntity();
+        return NotificationResult.sent();
+    } catch (Exception ex) { return NotificationResult.failed(&#34;WhatsApp unavailable&#34;); }
+}
+</code></pre>
+<p><strong>Zero-cost fallback (recommended for v1):</strong> a <strong>click-to-chat link</strong> that opens WhatsApp with a prefilled message on the organiser's own phone, with no API at all:</p>
+<pre><code class="language-java">String url = &#34;https://wa.me/&#34; + phone.replace(&#34;+&#34;, &#34;&#34;) + &#34;?text=&#34; + URLEncoder.encode(message, StandardCharsets.UTF_8);
+</code></pre>
+<h3>Integration summary</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>Primary</th>
+<th>Dev/demo mode</th>
+<th>Fallback if it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SMS</td>
+<td>Africa's Talking</td>
+<td>Sandbox / mock logger</td>
+<td>Copy RSVP link, <code>wa.me</code> link</td>
+</tr>
+<tr>
+<td>Email</td>
+<td>JavaMailSender (SMTP)</td>
+<td>Mailtrap / mock</td>
+<td>Copy RSVP link</td>
+</tr>
+<tr>
+<td>Calendar</td>
+<td>Google Calendar API</td>
+<td>n/a</td>
+<td><code>.ics</code> download</td>
+</tr>
+<tr>
+<td>WhatsApp (optional)</td>
+<td>Cloud API</td>
+<td>Mock</td>
+<td><code>wa.me</code> click-to-chat</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2>10. UI/UX Design Specification</h2>
+<h3>10.1 Design system</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Value</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary</td>
+<td><strong>Deep Purple <code>#6C2BD9</code></strong></td>
+<td>Navbar, primary buttons, links, active tab</td>
+</tr>
+<tr>
+<td>Primary dark / light</td>
+<td><code>#5521B0</code> / <code>#EFE7FB</code></td>
+<td>Hover / backgrounds</td>
+</tr>
+<tr>
+<td>Secondary</td>
+<td><strong>Gold <code>#FFC107</code></strong></td>
+<td>Accents, highlights, badges, &quot;Create event&quot; CTA on landing</td>
+</tr>
+<tr>
+<td>Success</td>
+<td><code>#198754</code></td>
+<td>Attending, budget &lt; 75%, success toasts</td>
+</tr>
+<tr>
+<td>Warning</td>
+<td><code>#FD7E14</code></td>
+<td>Maybe, budget 75–100%</td>
+</tr>
+<tr>
+<td>Danger</td>
+<td><code>#DC3545</code></td>
+<td>Declined, over budget, delete</td>
+</tr>
+<tr>
+<td>Neutral</td>
+<td><code>#212529</code> text, <code>#6C757D</code> muted, <code>#F8F9FA</code> background</td>
+<td></td>
+</tr>
+<tr>
+<td>Fonts</td>
+<td><strong>Poppins</strong> (headings), <strong>Inter</strong> (body), via Google Fonts, system-font fallback</td>
+<td>Body 16 px min on mobile</td>
+</tr>
+<tr>
+<td>Radius / shadow</td>
+<td>12 px cards, soft shadow <code>0 2px 12px rgba(0,0,0,.08)</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-css">:root {
+  --bs-primary: #6C2BD9;  --bs-primary-rgb: 108,43,217;
+  --bs-warning: #FFC107;  --bs-success: #198754;  --bs-danger: #DC3545;
+  --bs-body-font-family: &#39;Inter&#39;, system-ui, sans-serif;
+}
+h1,h2,h3,h4,.navbar-brand { font-family: &#39;Poppins&#39;, sans-serif; }
+.btn-primary { --bs-btn-bg:#6C2BD9; --bs-btn-border-color:#6C2BD9; --bs-btn-hover-bg:#5521B0; }
+.btn-gold    { background:#FFC107; color:#212529; font-weight:600; }
+.card        { border:0; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
+</code></pre>
+<p><strong>Components:</strong> primary/gold/outline/danger buttons (min tap target 44 px); cards for events and stats; Bootstrap progress bar with colour thresholds; status badges (Attending=green, Declined=red, Maybe=orange, Pending=grey); toasts for feedback; confirm modals for destructive actions; tables collapse into stacked cards below 576 px.</p>
+<p><strong>Responsive rule:</strong> mobile-first Bootstrap grid; breakpoints 360 / 576 / 768 / 992; no horizontal scroll at 360 px; bottom-aligned primary actions on phones.</p>
+<h3>10.2 Pages and wireframes</h3>
+<p><strong>1. Landing page</strong></p>
+<pre><code class="language-text">┌────────────────────────────────────────────┐
+│ [Logo] EventPlanner          [Login] [Sign up]│
+├────────────────────────────────────────────┤
+│  Panga harusi yako bila stress.              │
+│  Plan your event. Track every shilling.      │
+│  Know who&#39;s coming.                          │
+│  [ Start free (gold) ]   [ Login ]           │
+├────────────────────────────────────────────┤
+│ [Budget icon] Budget   [Guests icon] RSVP    │
+│ [Check icon] Tasks     (3 feature cards)     │
+├────────────────────────────────────────────┤
+│ How it works: 1 Create → 2 Budget → 3 Invite │
+│ Footer: language toggle [EN | SW]            │
+└────────────────────────────────────────────┘
+</code></pre>
+<p><strong>2. Login / Register</strong> Centered card (max 420 px). Login: email, password, &quot;Forgot password?&quot;, submit, link to register. Register: full name, email, phone, password (strength hint), confirm password. Inline validation messages, password show/hide toggle. Forgot-password page: single email field and neutral confirmation.</p>
+<p><strong>3. Dashboard</strong></p>
+<pre><code class="language-text">┌ Navbar: Dashboard | Events | [Avatar ▾ Logout] ┐
+│ Hello, Neema 👋                [+ Create Event] │
+│ ┌────────┐ ┌────────┐ ┌────────┐               │
+│ │Events 3│ │Next: 12d│ │Pending 90│  (stat cards)│
+│ └────────┘ └────────┘ └────────┘               │
+│ [Search…] [Type ▾] [Status ▾]                  │
+│ ┌ Event card ───────────────────────────────┐  │
+│ │ Harusi ya Neema &amp; Baraka   [UPCOMING]     │  │
+│ │ 20 Mar 2027 · Mlimani City                │  │
+│ │ Budget ▓▓▓▓░░░░ 40%   Guests 120/250 ✔    │  │
+│ └───────────────────────────────────────────┘  │
+│ Pagination                                      │
+└────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>4. Create / Edit Event</strong> Single-column form in a card: Title, Type (select), Date, Time, Location, Description (textarea), Total Budget (TZS, numeric keypad on mobile). Inline errors (&quot;Date cannot be in the past&quot;). Buttons: <strong>Save event</strong> (primary), Cancel. Target: completable in &lt; 2 minutes; only Title, Type, Date are required.</p>
+<p><strong>5. Event Detail (3 tabs)</strong></p>
+<pre><code class="language-text">┌ Harusi ya Neema &amp; Baraka   [UPCOMING]  [Edit] [Delete] ┐
+│ [ Overview ] [ Budget ] [ Guests ]                       │
+├─ OVERVIEW ──────────────────────────────────────────────┤
+│ Date · Time · Location · Description  | Countdown: 112d  │
+│ Snapshot: Budget 40% used | Guests 120 attending         │
+│ Checklist  [ ] Book MC   [x] Pay deposit   [+ Add task]  │
+│ [Add to Google Calendar]                                  │
+├─ BUDGET ────────────────────────────────────────────────┤
+│ Total 15,000,000 | Spent 6,000,000 | Remaining 9,000,000 │
+│ ▓▓▓▓▓░░░░░ 40%  (green/amber/red)                         │
+│ ⚠ Over-budget banner (only when exceeded)                │
+│ [Pie chart by category]                                   │
+│ [+ Add expense]  [Export PDF]                             │
+│ Item | Category | Cost | [✎][🗑]                          │
+├─ GUESTS ────────────────────────────────────────────────┤
+│ Counts: Invited 250 | ✔120 | ✖25 | ? 15 | ⏳90 | 64%      │
+│ [+ Add] [Import CSV] [Send reminder ▾ SMS/Email/WhatsApp] │
+│ [Export PDF] [Export Excel]  [Search] [Status ▾]          │
+│ Name | Phone | Status | Party | [Copy link][✎][🗑]        │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<p>On mobile the tabs become a horizontally scrollable pill bar and tables become cards.</p>
+<p><strong>6. Public RSVP page</strong> (<code>/rsvp/{token}</code>, no navbar, no login)</p>
+<pre><code class="language-text">┌──────────────────────────────┐
+│   [Event-type icon / gold accent]    │
+│   You&#39;re invited, Mzee Juma!         │
+│   HARUSI YA NEEMA &amp; BARAKA           │
+│   📅 20 March 2027 · 14:00           │
+│   📍 Mlimani City Conference Hall    │
+│   (description)                      │
+│   Will you attend?                   │
+│   [ ✔ Attending (green, large) ]     │
+│   [ ✖ Declined (red) ]               │
+│   [ ? Maybe (outline) ]              │
+│   Party size [ 2 ▾ ] (if attending)  │
+│   Message to host (optional)         │
+│   Footer: EN | SW                    │
+└──────────────────────────────┘
+→ Thank-you page: &#34;Asante! Your response has been recorded. You can reopen this link to change it.&#34;
+</code></pre>
+<p>Invalid or unknown token shows a friendly &quot;This invitation link is not valid. Please contact the host.&quot;</p>
+<hr>
+<h2>11. Non-Functional Requirements</h2>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Security</strong></td>
+<td>BCrypt (strength ≥ 10) password hashing; Spring Security for authN/authZ; JPA/JPQL with bound parameters only (SQL-injection safe); CSRF enabled on all web forms (and on logout); <code>/api/**</code> stateless with JWT and CSRF disabled for that chain only; Thymeleaf auto-escaping (XSS); security headers (HSTS, X-Content-Type-Options, frame-deny); HTTPS only in production; secrets in environment variables, never in Git.</td>
+</tr>
+<tr>
+<td><strong>Guest token</strong></td>
+<td>UUID v4 via <code>UUID.randomUUID()</code> (backed by <code>SecureRandom</code>, 122 random bits), unique per guest, DB unique index; page reveals only the event and that guest's data; rate-limit public endpoints (e.g. Bucket4j, 30 req/min/IP) to prevent token guessing.</td>
+</tr>
+<tr>
+<td><strong>Authorisation</strong></td>
+<td>Ownership enforced in the query (<code>findByIdAndOwnerId</code>) so a missing check cannot leak data. Foreign resources return 404.</td>
+</tr>
+<tr>
+<td><strong>Performance</strong></td>
+<td>Page load &lt; 2 s (p95); 1,000 guests/event via server-side pagination and indexed queries (<code>idx_guests_event_status</code>); aggregate budget totals computed in SQL, not in Java loops; avoid N+1 with <code>@EntityGraph</code>/DTO projections; gzip enabled; static asset caching.</td>
+</tr>
+<tr>
+<td><strong>Reliability</strong></td>
+<td>External calls: 5 s timeout, async, never fail the main transaction; all failures give the user a fallback.</td>
+</tr>
+<tr>
+<td><strong>Usability</strong></td>
+<td>Works on phones from 360 px; large tap targets; Swahili/English toggle (optional): <code>messages_en.properties</code> / <code>messages_sw.properties</code> with <code>LocaleChangeInterceptor</code> (<code>?lang=sw</code>) and <code>CookieLocaleResolver</code>; plain, friendly error messages.</td>
+</tr>
+<tr>
+<td><strong>Validation</strong></td>
+<td>Date cannot be in the past; budget ≥ 0; expense cost &gt; 0; email must be valid (<code>@Email</code>); phone matches <code>^(\+255|0)[67]\d{8}$</code> and is stored as <code>+255…</code>; party size 1–20; CSV max 2 MB / 1,000 rows. Validate on both client (HTML5) and server (Bean Validation + service rules).</td>
+</tr>
+<tr>
+<td><strong>Maintainability</strong></td>
+<td>Layered architecture, interface + impl services, Flyway migrations, ≥ 80% unit-test coverage on <code>service.impl</code>, consistent code style, Javadoc on public service methods.</td>
+</tr>
+<tr>
+<td><strong>Observability</strong></td>
+<td>Spring Actuator <code>/actuator/health</code>; structured logs; notification log (sent/failed).</td>
+</tr>
+<tr>
+<td><strong>Accessibility / Time zone</strong></td>
+<td>Semantic HTML, labels on inputs, contrast ≥ 4.5:1 (check gold text on white; use dark text on gold). Business time zone <code>Africa/Dar_es_Salaam</code> (UTC+3).</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Core dependencies (<code>pom.xml</code>)</strong></p>
+<pre><code class="language-xml">&lt;parent&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;&lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;&lt;version&gt;3.3.x&lt;/version&gt;
+&lt;/parent&gt;
+&lt;properties&gt;&lt;java.version&gt;17&lt;/java.version&gt;&lt;/properties&gt;
+&lt;dependencies&gt;
+  spring-boot-starter-web, -thymeleaf, -data-jpa, -security, -validation, -mail, -actuator
+  thymeleaf-extras-springsecurity6
+  mysql-connector-j, flyway-core, flyway-mysql
+  io.jsonwebtoken:jjwt-api / jjwt-impl / jjwt-jackson
+  com.github.librepdf:openpdf          &lt;!-- PDF export --&gt;
+  org.apache.poi:poi-ooxml             &lt;!-- Excel export --&gt;
+  org.apache.commons:commons-csv       &lt;!-- CSV import --&gt;
+  org.jfree:jfreechart                 &lt;!-- pie chart image inside PDF --&gt;
+  org.projectlombok:lombok (optional)
+  test: spring-boot-starter-test, spring-security-test, testcontainers (mysql), h2 (optional)
+&lt;/dependencies&gt;
+</code></pre>
+<p><strong>Database configuration</strong></p>
+<pre><code class="language-properties"># Local MySQL
+spring.datasource.url=jdbc:mysql://localhost:3306/eventplanner?useSSL=false&amp;serverTimezone=Africa/Dar_es_Salaam
+# TiDB Cloud (TLS required; host/port from the TiDB console)
+# spring.datasource.url=jdbc:mysql://&lt;gateway-host&gt;:4000/eventplanner?sslMode=VERIFY_IDENTITY
+spring.datasource.username=${DB_USER}
+spring.datasource.password=${DB_PASSWORD}
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.open-in-view=false
+spring.flyway.enabled=true
+spring.jackson.time-zone=Africa/Dar_es_Salaam
+</code></pre>
+<hr>
+<h2>12. Testing Plan</h2>
+<h3>12.1 Unit tests: <code>BudgetService</code> (JUnit 5 + Mockito)</h3>
+<p>Core service logic:</p>
+<pre><code class="language-java">@Override @Transactional(readOnly = true)
+public BudgetSummary getSummary(Long eventId, Long userId) {
+    Event event = eventRepository.findByIdAndOwnerId(eventId, userId)
+            .orElseThrow(() -&gt; new ResourceNotFoundException(&#34;Event not found&#34;));
+    BigDecimal spent = budgetItemRepository.sumCostByEventId(eventId);
+    return MoneyUtil.summarize(event.getTotalBudget(), spent);
+}
+
+@Override @Transactional
+public BudgetItemResponse addExpense(Long eventId, Long userId, ExpenseRequest req) {
+    Event event = eventRepository.findByIdAndOwnerId(eventId, userId)
+            .orElseThrow(() -&gt; new ResourceNotFoundException(&#34;Event not found&#34;));
+    BigDecimal spentAfter = budgetItemRepository.sumCostByEventId(eventId).add(req.cost());
+    if (spentAfter.compareTo(event.getTotalBudget()) &gt; 0 &amp;&amp; !req.confirmOverBudget()) {
+        throw new BudgetExceededException(event.getTotalBudget(), spentAfter);
+    }
+    BudgetItem item = mapper.toEntity(req, event);
+    return mapper.toResponse(budgetItemRepository.save(item), getSummary(eventId, userId));
+}
+</code></pre>
+<pre><code class="language-java">public static BudgetSummary summarize(BigDecimal total, BigDecimal spent) {
+    BigDecimal remaining = total.subtract(spent);
+    BigDecimal percent = total.signum() == 0
+        ? (spent.signum() &gt; 0 ? BigDecimal.valueOf(100) : BigDecimal.ZERO)
+        : spent.multiply(BigDecimal.valueOf(100)).divide(total, 2, RoundingMode.HALF_UP);
+    return new BudgetSummary(total, spent, remaining, percent, spent.compareTo(total) &gt; 0);
+}
+</code></pre>
+<pre><code class="language-java">@ExtendWith(MockitoExtension.class)
+class BudgetServiceTest {
+    @Mock EventRepository eventRepository;
+    @Mock BudgetItemRepository budgetItemRepository;
+    @InjectMocks BudgetServiceImpl service;
+
+    private Event eventWithBudget(String amount) {
+        Event e = new Event(); e.setTotalBudget(new BigDecimal(amount)); return e;
+    }
+
+    @Test void summary_calculatesSpentRemainingAndPercent() {
+        when(eventRepository.findByIdAndOwnerId(1L, 9L)).thenReturn(Optional.of(eventWithBudget(&#34;1000000.00&#34;)));
+        when(budgetItemRepository.sumCostByEventId(1L)).thenReturn(new BigDecimal(&#34;250000.00&#34;));
+        BudgetSummary s = service.getSummary(1L, 9L);
+        assertEquals(new BigDecimal(&#34;750000.00&#34;), s.remaining());
+        assertEquals(new BigDecimal(&#34;25.00&#34;), s.percentUsed());
+        assertFalse(s.overBudget());
+    }
+
+    @Test void summary_roundsPercentHalfUp() {
+        BudgetSummary s = MoneyUtil.summarize(new BigDecimal(&#34;3.00&#34;), new BigDecimal(&#34;1.00&#34;));
+        assertEquals(new BigDecimal(&#34;33.33&#34;), s.percentUsed());
+    }
+
+    @Test void summary_zeroBudgetWithSpend_isOverBudget100Percent() {
+        BudgetSummary s = MoneyUtil.summarize(BigDecimal.ZERO, new BigDecimal(&#34;500.00&#34;));
+        assertTrue(s.overBudget());
+        assertEquals(0, new BigDecimal(&#34;100&#34;).compareTo(s.percentUsed()));
+    }
+
+    @Test void addExpense_overBudget_withoutConfirmation_throws() {
+        when(eventRepository.findByIdAndOwnerId(1L, 9L)).thenReturn(Optional.of(eventWithBudget(&#34;100000.00&#34;)));
+        when(budgetItemRepository.sumCostByEventId(1L)).thenReturn(new BigDecimal(&#34;90000.00&#34;));
+        var req = new ExpenseRequest(&#34;Cake&#34;, ExpenseCategory.CAKE, new BigDecimal(&#34;20000.00&#34;), null, false);
+        assertThrows(BudgetExceededException.class, () -&gt; service.addExpense(1L, 9L, req));
+        verify(budgetItemRepository, never()).save(any());
+    }
+
+    @Test void addExpense_overBudget_withConfirmation_saves() { /* confirmOverBudget=true -&gt; save called once */ }
+    @Test void addExpense_otherUsersEvent_throwsNotFound() { /* repo returns Optional.empty() */ }
+    @Test void exactlyAtBudget_isNotOverBudget() { /* spent == total -&gt; overBudget false, 100.00% */ }
+}
+</code></pre>
+<p>Also unit-test: <code>PhoneUtil.normalize</code>, <code>CsvUtil</code> (valid rows, bad rows, duplicates), <code>Guest.respond</code>, <code>Event.getStatus</code> (past/today/future), and <code>NotificationDispatcher</code> fallback behaviour.</p>
+<h3>12.2 Integration tests</h3>
+<pre><code class="language-java">@SpringBootTest
+@AutoConfigureMockMvc
+@Testcontainers   // MySQL 8 container (or H2 in MySQL mode for speed)
+class EventControllerIT {
+    @Autowired MockMvc mvc;
+
+    @Test @WithMockUser(username = &#34;neema@example.com&#34;)
+    void createEvent_valid_redirectsToDetail() throws Exception {
+        mvc.perform(post(&#34;/events&#34;).with(csrf())
+                .param(&#34;title&#34;, &#34;Harusi&#34;).param(&#34;type&#34;, &#34;WEDDING&#34;)
+                .param(&#34;eventDate&#34;, LocalDate.now().plusDays(30).toString())
+                .param(&#34;totalBudget&#34;, &#34;5000000&#34;))
+           .andExpect(status().is3xxRedirection());
+    }
+
+    @Test @WithMockUser
+    void createEvent_pastDate_showsValidationError() throws Exception {
+        mvc.perform(post(&#34;/events&#34;).with(csrf())
+                .param(&#34;title&#34;, &#34;Old&#34;).param(&#34;type&#34;, &#34;BIRTHDAY&#34;)
+                .param(&#34;eventDate&#34;, LocalDate.now().minusDays(1).toString())
+                .param(&#34;totalBudget&#34;, &#34;100&#34;))
+           .andExpect(status().isOk())
+           .andExpect(model().attributeHasFieldErrors(&#34;eventForm&#34;, &#34;eventDate&#34;));
+    }
+
+    @Test void postWithoutCsrf_isForbidden() throws Exception { /* expect 403 */ }
+    @Test void anonymousAccessToEvents_redirectsToLogin() throws Exception { /* expect 302 -&gt; /login */ }
+    @Test void userCannotReadAnotherUsersEvent_returns404() throws Exception { /* seed two users */ }
+    @Test void publicRsvp_validToken_noLogin_updatesStatus() throws Exception { /* POST /rsvp/{token} */ }
+    @Test void publicRsvp_unknownToken_returns404() throws Exception { }
+    @Test void apiBudgetOverLimit_returns409_withBudgetExceededCode() throws Exception { }
+    @Test void csvImport_mixedRows_reportsImportedAndRejected() throws Exception { }
+}
+</code></pre>
+<h3>12.3 Manual testing checklist</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Register with new email succeeds; duplicate email rejected</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Weak password rejected; password stored as BCrypt hash (check DB)</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Login/logout works; protected URLs redirect to login when logged out</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Forgot password: email arrives, link works once, expires after 30 min, unknown email shows same message</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>5</td>
+<td>User A cannot open User B's event by changing the URL id (404)</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Create event &lt; 2 minutes; past date and negative budget are rejected</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Edit/delete event; delete asks for confirmation and removes child data</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Search/filter by title, type, status; pagination works</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Status shows Upcoming / Ongoing / Completed correctly (test with today's and past dates in DB)</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Add/edit/delete expenses; totals, remaining, % and progress bar colour update instantly</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Over-budget: confirm dialog shown; cancel keeps data; confirm saves</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Pie chart matches category totals; PDF budget report matches screen</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Add guest manually; invalid email/phone rejected; duplicate phone rejected</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>14</td>
+<td>CSV import with 1,000 rows, bad rows, Swahili names (UTF-8), duplicates</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Open <code>/rsvp/{token}</code> in a private window without login; respond Attending/Declined/Maybe; dashboard counts update</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Changing RSVP answer works; invalid token shows friendly page; token is not sequential/guessable</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Send reminder in mock mode logs messages; with provider disabled/offline, copy-link fallback appears</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Export guest list to PDF and Excel; opens correctly; Swahili characters intact</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Responsive: all pages at 360 px, 768 px, desktop; no horizontal scroll; buttons tappable</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Language toggle EN/SW (if implemented) persists across pages</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Page load &lt; 2 s with 1,000 guests (Lighthouse / DevTools)</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Admin can list/disable/delete users; non-admin gets 403 on <code>/admin</code></td>
+<td>☐</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2>13. Milestones / Roadmap (4 Weeks)</h2>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Week</th>
+<th>Focus</th>
+<th>Deliverables</th>
+<th>Exit criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Setup + Auth + Entities + DB</td>
+<td>Maven project and package structure; Flyway <code>V1__init.sql</code>; all entities/repositories; Spring Security (BCrypt, roles, login/register/logout, forgot password); base Thymeleaf layout with theme; GitHub repo + CI build; local MySQL and TiDB profile</td>
+<td>A user can register, log in and log out; tables are created by migration; ownership query pattern in place</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Event + Budget logic</td>
+<td>Event CRUD with validation, search/filter/pagination, derived status; dashboard; tasks checklist; <code>BudgetService</code> with summary, over-budget exception and confirm flow; progress bar; Chart.js pie; <strong>BudgetService unit tests</strong></td>
+<td>Create event &lt; 2 min; budget numbers 100% correct in tests; over-budget warning works</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Guest RSVP + Public link + PDF export</td>
+<td>Guest CRUD, CSV import, status model, guest stats dashboard; <code>/rsvp/{token}</code> public page and thank-you page; public API; budget PDF and guest PDF/Excel export; REST API controllers (events, budget, guests) and <code>GlobalExceptionHandler</code></td>
+<td>Guest can respond without login and counts update; exports open correctly; API documented (Postman collection or springdoc OpenAPI)</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>External APIs + UI polish + Testing + Documentation</td>
+<td><code>NotificationService</code> implementations (SMS, Email, WhatsApp link/API) with mock mode and fallbacks; Google Calendar integration + <code>.ics</code>; reminders; Swahili/English toggle; UI polish and mobile pass; integration tests; manual checklist; README, setup guide, deployment notes</td>
+<td>All Must requirements done; checklist passes; demo-ready in mock mode</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Cut-line if time runs short (drop in this order):</strong> Admin stats → WhatsApp Cloud API (keep <code>wa.me</code> link) → Google Calendar API (keep <code>.ics</code>) → Swahili toggle → Excel export (keep PDF).</p>
+<hr>
+<h2>14. Risks &amp; Assumptions</h2>
+<h3>14.1 Risks</h3>
+<div class="md-table" role="group" aria-label="Table" tabindex="0"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Risk</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>SMS is costly, and Tanzanian sender-ID registration can be slow</td>
+<td>High</td>
+<td>Medium</td>
+<td><strong>Mock mode</strong> for demo and Africa's Talking sandbox for dev; copy-link and <code>wa.me</code> fallbacks; show estimated SMS count before sending</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Third-party API outage or changed terms/pricing (SMS, email, WhatsApp, Google)</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Adapter interface, 5 s timeouts, graceful fallback, configurable provider and API versions</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Google OAuth consent review and WhatsApp template approval take time</td>
+<td>High</td>
+<td>Low</td>
+<td>Treat both as optional; ship <code>.ics</code> and <code>wa.me</code> first</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Guest RSVP link leaked or forwarded</td>
+<td>Medium</td>
+<td>Low</td>
+<td>Unique per-guest token, no sensitive data on the page, organiser can regenerate a token, rate limiting</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>Brute-force or enumeration on login, forgot-password and public RSVP</td>
+<td>Medium</td>
+<td>High</td>
+<td>Rate limiting, generic error messages, account lockout after repeated failures</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>Money rounding errors</td>
+<td>Low</td>
+<td>High</td>
+<td><code>BigDecimal</code> + <code>DECIMAL(15,2)</code> only; unit tests for edge cases</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>Slow performance on mobile networks</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Small pages, gzip, pagination, no heavy JS frameworks, CDN for Bootstrap/Chart.js</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>TiDB/MySQL differences (CHECK enforcement, auto-increment gaps, TLS)</td>
+<td>Medium</td>
+<td>Low</td>
+<td>Validate in Java too, Flyway, test against both databases in Week 1</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>Free-tier hosting limits or database sleep/cold start</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Pick hosting early (Week 1); keep data export available; health check</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>Scope creep with 4-week deadline</td>
+<td>High</td>
+<td>High</td>
+<td>Strict Must/Should/Could list and the cut-line in Section 13</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>Personal data of guests (names, phones) is stored</td>
+<td>Medium</td>
+<td>High</td>
+<td>Collect only what is needed, owner-only access, HTTPS, delete-on-event-delete; review Tanzania's Personal Data Protection Act obligations before public launch</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>14.2 Assumptions</h3>
+<ol>
+<li>Primary users are in Tanzania, on Android phones, with variable connectivity; amounts are in <strong>TZS</strong>.</li>
+<li>One event owner per event (no co-organiser collaboration in v1).</li>
+<li>Each guest receives an individual link; the owner is responsible for having a valid phone/email for sending.</li>
+<li>Event status is derived from the date only (the time is informational).</li>
+<li>External APIs are optional at runtime; the app is fully usable in <strong>mock mode</strong> with copy-link sharing.</li>
+<li>English is the default UI language; Swahili text is provided for the public RSVP page and key labels first.</li>
+<li>Hosting provides HTTPS and an environment-variable mechanism for secrets.</li>
+<li>Pricing and free-tier terms of third-party services change; they must be re-verified before launch.</li>
+</ol>
+<hr>
+<h2>Appendix A: Definition of Done (per feature)</h2>
+<ul>
+<li>Acceptance criteria in this PRD met and demonstrated.</li>
+<li>Controller, service and repository layers separated; no entity exposed in a controller response.</li>
+<li>Bean Validation + service validation implemented; errors shown in friendly language.</li>
+<li>Unit tests written for new service logic; integration test for the main happy path and one failure path.</li>
+<li>Works at 360 px width; no secrets committed; Flyway migration included for schema changes.</li>
+</ul>
+
+
+<!--claude-mermaid-runtime-begin:3847-->
+<style>.mermaid-diagram{margin-block:4px}.mermaid-diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<script src="/_runtime/mermaid-11.16.1.min.js"></script>
+<script>(function(){
+var CFG={"palettes":{"light":{"surface":"#f4efe4","text":"#42392e","line":"#8a7f6d","border":"#7a6c52","bg":"#fffdf8"},"dark":{"surface":"#262b34","text":"#f2f3f5","line":"#a8adb8","border":"#9aa4b8","bg":"#1f232b"}}};
+if(typeof mermaid==='undefined')return;
+var pres=Array.prototype.slice.call(document.querySelectorAll('pre.mermaid')).filter(function(p){if(p.hasAttribute('data-claude-mermaid-claimed'))return false;p.setAttribute('data-claude-mermaid-claimed','1');return true;});
+if(!pres.length)return;
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+var root=document.documentElement;
+function source(el){
+var out='';
+for(var n=el.firstChild;n;n=n.nextSibling){
+if(n.nodeType===3)out+=n.data;
+else if(n.nodeName==='BR')out+='<br>';
+else if(n.nodeType===1)out+=(out.slice(-1)==='<'&&n.textContent[0]==='>'?'<'+n.localName+'>':'')+source(n);
+}
+return out;
+}
+var items=pres.map(function(pre){
+var mount=document.createElement('div');mount.className='mermaid-diagram';
+return {pre:pre,mount:mount,src:source(pre),text:pre.textContent};
+});
+var seq=0;
+var renderGen=0;
+var lastKey='';
+function pageBg(fallback){
+var els=[document.body,document.documentElement];
+for(var i=0;i<els.length;i++){
+var c=els[i]&&getComputedStyle(els[i]).backgroundColor;
+if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
+}
+return fallback;
+}
+function render(){
+var theme=root.getAttribute('data-theme');
+var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
+var pal=dark?CFG.palettes.dark:CFG.palettes.light;
+var bg=pageBg(pal.bg);
+var key=(dark?'d':'l')+'|'+bg;
+if(key===lastKey)return;
+lastKey=key;
+var gen=++renderGen;
+var font=getComputedStyle(document.body).fontFamily||'sans-serif';
+var nat={useMaxWidth:false};
+mermaid.initialize({
+startOnLoad:false,securityLevel:'strict',theme:'base',
+flowchart:nat,sequence:nat,er:nat,state:nat,class:nat,pie:nat,
+gantt:nat,journey:nat,timeline:nat,gitGraph:nat,mindmap:nat,xyChart:nat,
+quadrantChart:nat,sankey:nat,c4:nat,requirement:nat,block:nat,
+packet:nat,kanban:nat,architecture:nat,radar:nat,
+themeVariables:{background:bg,mainBkg:pal.surface,primaryColor:pal.surface,
+primaryTextColor:pal.text,lineColor:pal.line,primaryBorderColor:pal.border,
+nodeBorder:pal.border,clusterBorder:pal.border,edgeLabelBackground:bg,
+clusterBkg:'rgba(127,127,127,0.07)',titleColor:pal.text,
+darkMode:dark,rowOdd:bg,rowEven:'rgba(127,127,127,0.07)',
+attributeBackgroundColorOdd:bg,attributeBackgroundColorEven:'rgba(127,127,127,0.07)',
+fontSize:'16px',fontFamily:font},
+themeCSS:'.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+});
+items.forEach(function(it){
+var id='claude-mermaid-'+seq++;
+mermaid.render(id,it.src).catch(function(e){
+if(it.src===it.text)throw e;
+return mermaid.render(id,it.text);
+}).then(function(r){
+if(gen!==renderGen)return;
+var prev=it.pre.previousElementSibling;
+if(prev&&prev.className==='mermaid-diagram'&&prev!==it.mount)return;
+it.mount.innerHTML=r.svg;
+if(!it.mount.parentNode)it.pre.parentNode.insertBefore(it.mount,it.pre);
+it.pre.style.display='none';
+},function(){
+var scratch=document.getElementById(id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+scratch=document.getElementById('d'+id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+if(gen!==renderGen)return;
+if(it.mount.parentNode)it.mount.parentNode.removeChild(it.mount);
+it.pre.style.display='';
+});
+});
+}
+render();
+if(mq&&mq.addEventListener)mq.addEventListener('change',render);
+if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();</script>
+<!--claude-mermaid-runtime-end-->
+</body></html>

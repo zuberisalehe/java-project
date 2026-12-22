@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::title}, ~{::head-extra}, ~{::content}, ~{::toasts}, ~{::scripts})}">
+<head>
+    <title th:fragment="title">Admin</title>
+    <th:block th:fragment="head-extra"></th:block>
+</head>
+<div th:fragment="toasts"></div>
+<main th:fragment="content" class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Administration</h1>
+            <p class="text-muted mb-0">Manage accounts and review platform activity.</p>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
+    <div class="alert alert-danger" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-2"><div class="card p-3 h-100"><div class="small text-muted">Users</div><strong class="fs-4" th:text="${stats.users()}">0</strong></div></div>
+        <div class="col-6 col-lg-2"><div class="card p-3 h-100"><div class="small text-muted">Events</div><strong class="fs-4" th:text="${stats.events()}">0</strong></div></div>
+        <div class="col-6 col-lg-2"><div class="card p-3 h-100"><div class="small text-muted">Guests</div><strong class="fs-4" th:text="${stats.guests()}">0</strong></div></div>
+        <div class="col-6 col-lg-2"><div class="card p-3 h-100"><div class="small text-muted">RSVPs</div><strong class="fs-4" th:text="${stats.rsvps()}">0</strong></div></div>
+        <div class="col-6 col-lg-2"><div class="card p-3 h-100"><div class="small text-muted">Notifications sent</div><strong class="fs-4" th:text="${stats.notificationsSent()}">0</strong></div></div>
+        <div class="col-6 col-lg-2"><div class="card p-3 h-100"><div class="small text-muted">Notifications failed</div><strong class="fs-4" th:text="${stats.notificationsFailed()}">0</strong></div></div>
+    </div>
+
+    <section class="card p-3 p-md-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 fw-bold mb-0">Users</h2>
+            <form class="d-flex gap-2" method="get" th:action="@{/admin}">
+                <input class="form-control" type="search" name="q" placeholder="Search name or email"
+                       th:value="${q}" aria-label="Search users">
+                <button class="btn btn-outline-primary" type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle table-responsive-cards">
+                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                <tr th:each="user : ${users.content()}">
+                    <td data-label="Name" th:text="${user.fullName()}">User</td>
+                    <td data-label="Email" th:text="${user.email()}">user@example.com</td>
+                    <td data-label="Role" th:text="${user.role()}">USER</td>
+                    <td data-label="Status">
+                        <span class="badge" th:classappend="${user.enabled()} ? 'bg-success' : 'bg-secondary'"
+                              th:text="${user.enabled()} ? 'Enabled' : 'Disabled'">Enabled</span>
+                    </td>
+                    <td data-label="Actions">
+                        <div class="d-flex flex-wrap gap-2">
+                            <form th:action="@{/admin/users/{id}/enabled(id=${user.id()})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <input type="hidden" name="enabled" th:value="${!user.enabled()}">
+                                <button class="btn btn-sm btn-outline-primary" type="submit"
+                                        th:text="${user.enabled()} ? 'Disable' : 'Enable'">Disable</button>
+                            </form>
+                            <form th:action="@{/admin/users/{id}/delete(id=${user.id()})}" method="post"
+                                  onsubmit="return confirm('Permanently delete this user and all their events?');">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${users.content().isEmpty()}"><td colspan="5" class="text-center text-muted py-4">No users found.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav th:if="${users.totalPages() > 1}" aria-label="User pages">
+            <ul class="pagination justify-content-end mb-0">
+                <li class="page-item" th:classappend="${users.page() == 0} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin(page=${users.page() - 1},q=${q})}">Previous</a>
+                </li>
+                <li class="page-item" th:classappend="${users.last()} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin(page=${users.page() + 1},q=${q})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </section>
+</main>
+<th:block th:fragment="scripts"></th:block>
+</html>

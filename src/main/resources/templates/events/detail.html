@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::title}, ~{::head-extra}, ~{::content}, ~{::toasts}, ~{::scripts})}">
+<head>
+    <title th:fragment="title" th:text="${event.title()} + ' — EventPlanner'">Event Detail</title>
+    <th:block th:fragment="head-extra"></th:block>
+</head>
+
+<div th:fragment="toasts"></div>
+
+<main th:fragment="content" class="event-detail-page">
+    <div class="container py-4">
+
+        <!-- Flash messages -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-1"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Event Header -->
+        <div class="card p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <h1 class="h3 fw-bold mb-0" th:text="${event.title()}">Event Title</h1>
+                        <span class="badge rounded-pill"
+                              th:classappend="${event.status().name() == 'UPCOMING' ? 'badge-upcoming' : (event.status().name() == 'ONGOING' ? 'badge-ongoing' : 'badge-completed')}"
+                              th:text="${event.status()}">UPCOMING</span>
+                        <span class="badge bg-light text-dark border" th:text="${event.type()}">WEDDING</span>
+                    </div>
+                    <div class="text-muted">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        <span th:text="${#temporals.format(event.eventDate(), 'dd MMMM yyyy')}"></span>
+                        <span th:if="${event.eventTime() != null}"
+                              th:text="' · ' + ${#temporals.format(event.eventTime(), 'HH:mm')}"></span>
+                        <span th:if="${event.location() != null}" class="ms-2">
+                            <i class="bi bi-geo-alt me-1"></i><span th:text="${event.location()}"></span>
+                        </span>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/events/{id}/calendar.ics(id=${event.id()})}"
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-calendar-plus me-1"></i>Calendar (.ics)
+                    </a>
+                    <a th:href="@{/events/{id}/edit(id=${event.id()})}" class="btn btn-outline-secondary">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal"
+                            data-bs-target="#deleteEventModal">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation (Horizontally scrollable on mobile) -->
+        <ul class="nav nav-pills flex-nowrap overflow-auto gap-2 mb-4 pb-1" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link text-nowrap"
+                   th:classappend="${activeTab == 'overview'} ? 'active' : ''"
+                   th:href="@{/events/{id}(id=${event.id()},tab='overview')}">
+                    <i class="bi bi-info-circle me-1"></i>Overview
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-nowrap"
+                   th:classappend="${activeTab == 'budget'} ? 'active' : ''"
+                   th:href="@{/events/{id}(id=${event.id()},tab='budget')}">
+                    <i class="bi bi-wallet2 me-1"></i>Budget
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-nowrap"
+                   th:classappend="${activeTab == 'guests'} ? 'active' : ''"
+                   th:href="@{/events/{id}(id=${event.id()},tab='guests')}">
+                    <i class="bi bi-people me-1"></i>Guests
+                </a>
+            </li>
+        </ul>
+
+        <!-- OVERVIEW TAB -->
+        <div th:if="${activeTab == 'overview'}">
+            <div class="row g-4">
+                <div class="col-12 col-lg-5">
+                    <div class="card p-4 h-100">
+                        <h5 class="fw-bold mb-3">Snapshot</h5>
+                        <p class="text-muted" th:if="${event.description() != null}" th:text="${event.description()}"></p>
+                        <p class="text-muted fst-italic" th:if="${event.description() == null}">No description provided.</p>
+
+                        <hr>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Countdown</span>
+                            <strong th:text="${event.daysRemaining() > 0 ? event.daysRemaining() + ' days left' : (event.daysRemaining() == 0 ? 'Today!' : 'Completed')}"></strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Budget Used</span>
+                            <strong th:text="${event.budget().percentUsed()} + '%'">0%</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Confirmed Guests</span>
+                            <strong th:text="${event.guests().attending()} + ' (' + ${event.guests().attendingHeadCount()} + ' heads)'">0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Tasks Progress</span>
+                            <strong th:text="${event.tasks().completed()} + ' of ' + ${event.tasks().total()} + ' done'">0 of 0 done</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Checklist -->
+                <div class="col-12 col-lg-7">
+                    <div class="card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0">Tasks Checklist</h5>
+                            <span class="badge bg-light text-dark border"
+                                  th:text="${event.tasks().completed()} + ' of ' + ${event.tasks().total()} + ' done'">0 of 0 done</span>
+                        </div>
+                        <div id="tasks-section">
+                            <div class="alert alert-danger py-2" th:if="${taskError != null}" th:text="${taskError}"></div>
+                            <div class="list-group mb-3" th:if="${!tasks.isEmpty()}">
+                                <div class="list-group-item" th:each="task : ${tasks}">
+                                    <form class="row g-2 align-items-center"
+                                          th:action="@{/events/{eventId}/tasks/{taskId}(eventId=${event.id()},taskId=${task.id()})}"
+                                          method="post">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                        <div class="col-12 col-md-5">
+                                            <input class="form-control form-control-sm" name="title" maxlength="200"
+                                                   required th:value="${task.title()}" aria-label="Task title">
+                                        </div>
+                                        <div class="col-7 col-md-3">
+                                            <input class="form-control form-control-sm" type="date" name="dueDate"
+                                                   th:value="${task.dueDate()}" aria-label="Task due date">
+                                        </div>
+                                        <div class="col-5 col-md-2 form-check">
+                                            <input class="form-check-input" type="checkbox" name="completed"
+                                                   th:checked="${task.completed()}" th:id="'task-done-' + ${task.id()}">
+                                            <label class="form-check-label small" th:for="'task-done-' + ${task.id()}">Done</label>
+                                        </div>
+                                        <div class="col-12 col-md-2 d-flex gap-1">
+                                            <button class="btn btn-sm btn-outline-primary flex-fill" type="submit">Save</button>
+                                    </form>
+                                            <form th:action="@{/events/{eventId}/tasks/{taskId}/delete(eventId=${event.id()},taskId=${task.id()})}"
+                                                  method="post">
+                                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                                <button class="btn btn-sm btn-outline-danger" type="submit"
+                                                        th:attr="aria-label='Delete ' + ${task.title()}">Delete</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-muted small mb-3" th:if="${tasks.isEmpty()}">No checklist tasks yet.</p>
+                            <form class="row g-2" th:action="@{/events/{eventId}/tasks(eventId=${event.id()})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <div class="col-12 col-md-6">
+                                    <input class="form-control" name="title" maxlength="200" required
+                                           placeholder="Add a task" aria-label="New task title">
+                                </div>
+                                <div class="col-8 col-md-4">
+                                    <input class="form-control" type="date" name="dueDate" aria-label="Task due date">
+                                </div>
+                                <div class="col-4 col-md-2">
+                                    <button class="btn btn-primary w-100" type="submit">Add</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BUDGET TAB -->
+        <div th:if="${activeTab == 'budget'}">
+            <!-- Summary Cards -->
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-md-4">
+                    <div class="card stat-card p-3 h-100">
+                        <div class="text-muted small">Total Budget</div>
+                        <div class="fs-4 fw-bold"
+                             th:text="${event.currency()} + ' ' + ${#numbers.formatDecimal(event.budget().totalBudget(), 1, 'COMMA', 2, 'POINT')}">TZS 0.00</div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card stat-card p-3 h-100">
+                        <div class="text-muted small">Total Spent</div>
+                        <div class="fs-4 fw-bold"
+                             th:text="${event.currency()} + ' ' + ${#numbers.formatDecimal(event.budget().totalSpent(), 1, 'COMMA', 2, 'POINT')}">TZS 0.00</div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card stat-card p-3 h-100">
+                        <div class="text-muted small">Remaining</div>
+                        <div class="fs-4 fw-bold"
+                             th:classappend="${event.budget().overBudget()} ? 'text-danger' : 'text-success'"
+                             th:text="${event.currency()} + ' ' + ${#numbers.formatDecimal(event.budget().remaining(), 1, 'COMMA', 2, 'POINT')}">TZS 0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress bar & Over-budget banner -->
+            <div class="card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold">Budget Utilization</span>
+                    <span class="fw-bold" th:text="${event.budget().percentUsed()} + '%'">0.00%</span>
+                </div>
+                <div class="progress mb-3" style="height:14px"
+                     th:classappend="${event.budget().overBudget() ? 'budget-bar-red' : (event.budget().percentUsed().doubleValue() >= 75.0 ? 'budget-bar-amber' : 'budget-bar-green')}">
+                    <div class="progress-bar" role="progressbar"
+                         th:style="'width:' + ${event.budget().percentUsed().doubleValue() > 100 ? 100 : event.budget().percentUsed().doubleValue()} + '%'"></div>
+                </div>
+                <div th:if="${event.budget().overBudget()}" class="over-budget-banner">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Over budget! You have exceeded your planned budget.
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Category Pie Chart -->
+                <div class="col-12 col-lg-5">
+                    <div class="card p-4 h-100">
+                        <h5 class="fw-bold mb-3">Spending by Category</h5>
+                        <div th:if="${event.budget().byCategory().isEmpty()}" class="text-muted small py-4 text-center">
+                            Add expenses to see your category breakdown chart.
+                        </div>
+                        <div th:if="${!event.budget().byCategory().isEmpty()}">
+                            <canvas id="budgetCategoryChart" style="max-height:280px"></canvas>
+                            <ul class="list-group list-group-flush mt-3 small">
+                                <li class="list-group-item d-flex justify-content-between px-0"
+                                    th:each="cat : ${event.budget().byCategory()}">
+                                    <span th:text="${cat.category()}">VENUE</span>
+                                    <span>
+                                        <strong th:text="${#numbers.formatDecimal(cat.total(), 1, 'COMMA', 2, 'POINT')}">0</strong>
+                                        (<span th:text="${cat.percent()} + '%'">0%</span>)
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expenses Table & Add Form -->
+                <div class="col-12 col-lg-7">
+                    <div class="card p-4 mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <h5 class="fw-bold mb-0">Expenses</h5>
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/events/{id}/budget/report.pdf(id=${event.id()})}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>Export PDF
+                                </a>
+                                <button type="button" class="btn btn-sm btn-primary"
+                                        data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+                                    <i class="bi bi-plus-lg me-1"></i>Add Expense
+                                </button>
+                            </div>
+                        </div>
+
+                        <div th:if="${budgetItems.isEmpty()}" class="text-muted text-center py-4">
+                            No expenses recorded yet.
+                        </div>
+
+                        <div class="table-responsive" th:if="${!budgetItems.isEmpty()}">
+                            <table class="table table-hover align-middle table-responsive-cards mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Category</th>
+                                    <th class="text-end">Cost (TZS)</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="item : ${budgetItems}">
+                                    <td data-label="Item">
+                                        <div class="fw-semibold" th:text="${item.itemName()}">Venue</div>
+                                        <small class="text-muted" th:if="${item.notes() != null}" th:text="${item.notes()}"></small>
+                                    </td>
+                                    <td data-label="Category">
+                                        <span class="badge bg-light text-dark border" th:text="${item.category()}">VENUE</span>
+                                    </td>
+                                    <td data-label="Cost" class="text-end fw-semibold"
+                                        th:text="${#numbers.formatDecimal(item.cost(), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                    <td data-label="Actions" class="text-end text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary me-1"
+                                                data-bs-toggle="modal"
+                                                th:attr="data-bs-target='#editExpenseModal-' + ${item.id()}">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <form th:action="@{/events/{eid}/budget/{iid}/delete(eid=${event.id()},iid=${item.id()})}"
+                                              method="post" class="d-inline">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Delete this expense?')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Expense Modal -->
+            <div class="modal fade" id="addExpenseModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form th:action="@{/events/{id}/budget(id=${event.id()})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <input type="hidden" name="confirmOverBudget" value="false">
+                            <div class="modal-header">
+                                <h5 class="modal-title fw-bold">Add Expense</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Item name *</label>
+                                    <input type="text" name="itemName" class="form-control" required maxlength="150"
+                                           placeholder="Venue deposit">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Category *</label>
+                                    <select name="category" class="form-select" required>
+                                        <option th:each="c : ${expenseCategories}" th:value="${c}" th:text="${c}"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Cost (TZS) *</label>
+                                    <input type="number" name="cost" step="0.01" min="0.01" inputmode="decimal"
+                                           class="form-control" required placeholder="500000.00">
+                                </div>
+                                <div class="mb-0">
+                                    <label class="form-label fw-semibold">Notes</label>
+                                    <input type="text" name="notes" class="form-control" maxlength="255">
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Save Expense</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Expense Modals -->
+            <div class="modal fade" th:each="item : ${budgetItems}"
+                 th:id="'editExpenseModal-' + ${item.id()}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form th:action="@{/events/{eid}/budget/{iid}/edit(eid=${event.id()},iid=${item.id()})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <input type="hidden" name="confirmOverBudget" value="false">
+                            <div class="modal-header">
+                                <h5 class="modal-title fw-bold">Edit Expense</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Item name *</label>
+                                    <input type="text" name="itemName" class="form-control" required maxlength="150"
+                                           th:value="${item.itemName()}">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Category *</label>
+                                    <select name="category" class="form-select" required>
+                                        <option th:each="c : ${expenseCategories}" th:value="${c}" th:text="${c}"
+                                                th:selected="${c == item.category()}"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Cost (TZS) *</label>
+                                    <input type="number" name="cost" step="0.01" min="0.01" inputmode="decimal"
+                                           class="form-control" required th:value="${item.cost()}">
+                                </div>
+                                <div class="mb-0">
+                                    <label class="form-label fw-semibold">Notes</label>
+                                    <input type="text" name="notes" class="form-control" maxlength="255"
+                                           th:value="${item.notes()}">
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Update Expense</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Over-Budget Confirm Modal (BUD-04) -->
+            <div th:if="${overBudgetPrompt}" class="modal fade show d-block" tabindex="-1"
+                 style="background:rgba(0,0,0,.5)" role="dialog">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold text-danger">
+                                <i class="bi bi-exclamation-triangle me-1"></i>Over-Budget Warning
+                            </h5>
+                        </div>
+                        <div class="modal-body">
+                            This expense exceeds your budget by <strong th:text="${overBudgetExcessFormatted}">TZS 0.00</strong>.
+                            Add anyway?
+                        </div>
+                        <div class="modal-footer">
+                            <a th:href="@{/events/{id}(id=${event.id()},tab='budget')}"
+                               class="btn btn-outline-secondary">Cancel</a>
+                            <form th:action="${pendingEditItemId != null} ? @{/events/{eid}/budget/{iid}/edit(eid=${event.id()},iid=${pendingEditItemId})} : @{/events/{id}/budget(id=${event.id()})}"
+                                  method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <input type="hidden" name="itemName" th:value="${pendingExpense.itemName}">
+                                <input type="hidden" name="category" th:value="${pendingExpense.category}">
+                                <input type="hidden" name="cost" th:value="${pendingExpense.cost}">
+                                <input type="hidden" name="notes" th:value="${pendingExpense.notes}">
+                                <input type="hidden" name="confirmOverBudget" value="true">
+                                <button type="submit" class="btn btn-danger">Yes, add anyway</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${activeTab == 'guests'}">
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg">
+                    <div class="card p-3 h-100"><small class="text-muted">Invited</small><strong class="fs-4" th:text="${guestStats.invited()}">0</strong></div>
+                </div>
+                <div class="col-6 col-lg">
+                    <div class="card p-3 h-100"><small class="text-muted">Pending</small><strong class="fs-4" th:text="${guestStats.pending()}">0</strong></div>
+                </div>
+                <div class="col-6 col-lg">
+                    <div class="card p-3 h-100"><small class="text-muted">Attending</small><strong class="fs-4" th:text="${guestStats.attending()}">0</strong><small th:text="${guestStats.attendingHeadCount()} + ' heads'">0 heads</small></div>
+                </div>
+                <div class="col-6 col-lg">
+                    <div class="card p-3 h-100"><small class="text-muted">Declined</small><strong class="fs-4" th:text="${guestStats.declined()}">0</strong></div>
+                </div>
+                <div class="col-6 col-lg">
+                    <div class="card p-3 h-100"><small class="text-muted">Maybe</small><strong class="fs-4" th:text="${guestStats.maybe()}">0</strong></div>
+                </div>
+                <div class="col-6 col-lg">
+                    <div class="card p-3 h-100"><small class="text-muted">Response rate</small><strong class="fs-4" th:text="${guestStats.responseRatePercent()} + '%'">0%</strong></div>
+                </div>
+            </div>
+
+            <div class="card p-3 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="fw-bold mb-0">Guest list &amp; RSVPs</h5>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-outline-primary btn-sm"
+                           th:href="@{/events/{id}/guests/export(id=${event.id()},format='pdf',status=${guestStatus})}">Export PDF</a>
+                        <a class="btn btn-outline-primary btn-sm"
+                           th:href="@{/events/{id}/guests/export(id=${event.id()},format='xlsx',status=${guestStatus})}">Export Excel</a>
+                    </div>
+                </div>
+
+                <form class="row g-2 mb-3" method="get" th:action="@{/events/{id}(id=${event.id()})}">
+                    <input type="hidden" name="tab" value="guests">
+                    <div class="col-md-6">
+                        <input class="form-control" type="search" name="guestQ" placeholder="Search name or phone"
+                               th:value="${guestQ}">
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" name="guestStatus">
+                            <option value="">All statuses</option>
+                            <option th:each="status : ${rsvpStatuses}" th:value="${status}"
+                                    th:text="${status}" th:selected="${status == guestStatus}">PENDING</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid"><button class="btn btn-outline-secondary" type="submit">Filter</button></div>
+                </form>
+
+                <div class="table-responsive" th:if="${!guestPage.content().isEmpty()}">
+                    <table class="table align-middle table-responsive-cards">
+                        <thead><tr><th>Select</th><th>Name &amp; RSVP link</th><th>Contact</th><th>Status</th><th>Party</th><th>Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="guest : ${guestPage.content()}">
+                            <td data-label="Select"><input class="form-check-input" type="checkbox" name="guestIds" form="remindForm"
+                                       th:value="${guest.id()}" th:attr="aria-label=|Select ${guest.fullName()}|"></td>
+                            <td data-label="Name &amp; RSVP link">
+                                <strong th:text="${guest.fullName()}">Guest</strong>
+                                <div><a class="small" th:href="${guest.rsvpUrl()}" th:text="${guest.rsvpUrl()}">RSVP link</a></div>
+                                <div class="small text-muted mt-1" th:if="${guest.rsvpMessage() != null and !guest.rsvpMessage().isBlank()}">
+                                    <i class="bi bi-chat-left-text me-1"></i><span th:text="${guest.rsvpMessage()}">Guest feedback</span>
+                                </div>
+                            </td>
+                            <td data-label="Contact">
+                                <div th:if="${guest.phone() != null and !guest.phone().isBlank()}" th:text="${guest.phone()}">Phone</div>
+                                <div th:if="${guest.email() != null and !guest.email().isBlank()}" th:text="${guest.email()}">Email</div>
+                                <div th:if="${guest.whatsappUrl() != null}">
+                                    <a class="small" target="_blank" rel="noopener" th:href="${guest.whatsappUrl()}">WhatsApp invite</a>
+                                </div>
+                            </td>
+                            <td data-label="Status"><span class="badge text-bg-light" th:text="${guest.status()}">PENDING</span></td>
+                            <td data-label="Party" th:text="${guest.partySize()}">1</td>
+                            <td data-label="Actions">
+                                <div class="d-flex flex-wrap gap-1">
+                                    <button class="btn btn-sm btn-outline-primary" type="button"
+                                            data-bs-toggle="collapse" th:attr="data-bs-target='#editGuest' + ${guest.id()}">Edit</button>
+                                    <form th:action="@{/events/{eid}/guests/{gid}/delete(eid=${event.id()},gid=${guest.id()})}" method="post">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:each="guest : ${guestPage.content()}">
+                            <td colspan="6" class="p-0 border-0">
+                                <div class="collapse px-3 py-2 bg-light" th:id="'editGuest' + ${guest.id()}">
+                                    <form class="row g-2" th:action="@{/events/{eid}/guests/{gid}/edit(eid=${event.id()},gid=${guest.id()})}" method="post">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                        <div class="col-md-3"><input class="form-control form-control-sm" name="fullName" required maxlength="120" th:value="${guest.fullName()}" aria-label="Guest name"></div>
+                                        <div class="col-md-3"><input class="form-control form-control-sm" name="phone" th:value="${guest.phone()}" aria-label="Phone"></div>
+                                        <div class="col-md-3"><input class="form-control form-control-sm" name="email" type="email" th:value="${guest.email()}" aria-label="Email"></div>
+                                        <div class="col-md-2"><input class="form-control form-control-sm" name="partySize" type="number" min="1" max="20" th:value="${guest.partySize()}" aria-label="Party size"></div>
+                                        <div class="col-md-1 d-grid"><button class="btn btn-sm btn-primary" type="submit">Save</button></div>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted text-center py-3" th:if="${guestPage.content().isEmpty()}">No guests match this event or filter.</p>
+                <nav th:if="${guestPage.totalPages() > 1}" aria-label="Guest pages">
+                    <ul class="pagination pagination-sm">
+                        <li class="page-item" th:classappend="${guestPage.page() == 0} ? 'disabled'">
+                            <a class="page-link" th:href="@{/events/{id}(id=${event.id()},tab='guests',guestQ=${guestQ},guestStatus=${guestStatus},guestPage=${guestPage.page() - 1})}">Previous</a>
+                        </li>
+                        <li class="page-item" th:classappend="${guestPage.last()} ? 'disabled'">
+                            <a class="page-link" th:href="@{/events/{id}(id=${event.id()},tab='guests',guestQ=${guestQ},guestStatus=${guestStatus},guestPage=${guestPage.page() + 1})}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="card p-3 h-100">
+                        <h6 class="fw-bold">Add a guest</h6>
+                        <form th:action="@{/events/{id}/guests(id=${event.id()})}" th:object="${guestForm}" method="post" class="row g-2">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <div class="col-12"><input class="form-control" th:field="*{fullName}" placeholder="Full name" required maxlength="120"></div>
+                            <div class="col-md-6"><input class="form-control" th:field="*{phone}" placeholder="+255..."></div>
+                            <div class="col-md-6"><input class="form-control" th:field="*{email}" type="email" placeholder="Email (optional)"></div>
+                            <div class="col-md-4"><input class="form-control" th:field="*{partySize}" type="number" min="1" max="20" aria-label="Party size"></div>
+                            <div class="col-md-8 d-grid"><button class="btn btn-primary" type="submit">Add guest</button></div>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card p-3 h-100">
+                        <h6 class="fw-bold">Import guests from CSV</h6>
+                        <p class="small text-muted">UTF-8 CSV, up to 2 MB / 1,000 rows. Headers: name, phone, email, party_size.</p>
+                        <form th:action="@{/events/{id}/guests/import(id=${event.id()})}" method="post" enctype="multipart/form-data">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <div class="input-group">
+                                <input class="form-control" type="file" name="file" accept=".csv,text/csv" required>
+                                <button class="btn btn-outline-primary" type="submit">Import</button>
+                            </div>
+                        </form>
+                        <div class="small mt-2" th:if="${csvImportResult != null}">
+                            <strong th:text="${csvImportResult.imported()} + ' imported, ' + ${csvImportResult.skipped()} + ' skipped'">Import result</strong>
+                            <ul class="mb-0"><li th:each="error : ${csvImportResult.errors()}"
+                                                  th:text="'Row ' + ${error.row()} + ': ' + ${error.reason()}">Import error</li></ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card p-3">
+                        <h6 class="fw-bold">Send invitations / reminders</h6>
+                        <p class="small text-muted">Select guests in the table to target a subset, or leave all unchecked to notify pending and maybe guests. Failed deliveries include a copyable RSVP link.</p>
+                        <form id="remindForm" class="row g-2 align-items-end" th:action="@{/events/{id}/guests/remind(id=${event.id()})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <div class="col-md-4">
+                                <label class="form-label" for="reminderChannel">Channel</label>
+                                <select class="form-select" id="reminderChannel" name="channel" required>
+                                    <option th:each="channel : ${notificationChannels}" th:value="${channel}"
+                                            th:text="${#strings.capitalize(#strings.toLowerCase(channel.name()))}"
+                                            th:selected="${channel.name() == 'EMAIL'}">Email</option>
+                                </select>
+                                <div class="form-text">Choose EMAIL to send each guest a personal RSVP link. They can confirm attendance and leave you a note.</div>
+                            </div>
+                            <div class="col-md-3 d-grid"><button class="btn btn-outline-primary" type="submit">Send reminders</button></div>
+                        </form>
+                        <div class="small mt-3" th:if="${reminderResult != null}">
+                            <strong th:text="${reminderResult.sent()} + ' sent, ' + ${reminderResult.failed()} + ' failed'">Reminder results</strong>
+                            <ul class="mb-0"><li th:each="failure : ${reminderResult.failures()}">
+                                <span th:text="${failure.guestName()} + ': ' + ${failure.reason()}">Delivery failed</span>
+                                <input class="form-control form-control-sm d-inline-block w-auto"
+                                       type="text" readonly th:id="'failedRsvpLink' + ${failure.guestId()}"
+                                       th:value="${failure.rsvpUrl()}" aria-label="Fallback RSVP link">
+                                <button class="btn btn-sm btn-outline-secondary" type="button"
+                                        th:attr="data-copy-target='failedRsvpLink' + ${failure.guestId()}">Copy link</button>
+                                <a class="btn btn-sm btn-outline-success" th:if="${failure.whatsappUrl() != null}"
+                                   th:href="${failure.whatsappUrl()}" target="_blank" rel="noopener">Share on WhatsApp</a>
+                            </li></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Delete Confirmation Modal (EVT-06) -->
+    <div class="modal fade" id="deleteEventModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-danger">Delete Event</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete <strong th:text="${event.title()}">this event</strong>?
+                    This permanently removes all budget items, guests, and tasks.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form th:action="@{/events/{id}/delete(id=${event.id()})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit" class="btn btn-danger">Yes, delete everything</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:fragment="scripts">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"
+        th:if="${activeTab == 'budget' and !event.budget().byCategory().isEmpty()}"></script>
+<script th:inline="javascript"
+        th:if="${activeTab == 'budget' and !event.budget().byCategory().isEmpty()}">
+(function () {
+    const categories = /*[[${event.budget().byCategory()}]]*/ [];
+    const ctx = document.getElementById('budgetCategoryChart');
+    if (ctx && categories.length > 0) {
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: categories.map(c => c.category),
+                datasets: [{
+                    data: categories.map(c => c.total),
+                    backgroundColor: [
+                        '#555142', '#777360', '#928d78', '#aca78f',
+                        '#c4bea5', '#6b6753', '#87816a', '#a39c80', '#d7d1bd'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+})();
+</script>
+<script th:if="${activeTab == 'guests'}">
+document.querySelectorAll('[data-copy-target]').forEach((button) => {
+    button.addEventListener('click', async () => {
+        const input = document.getElementById(button.dataset.copyTarget);
+        try {
+            await navigator.clipboard.writeText(input.value);
+            button.textContent = 'Copied';
+        } catch (error) {
+            input.focus();
+            input.select();
+        }
+    });
+});
+</script>
+</th:block>
+</html>

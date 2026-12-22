@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::title}, ~{::head-extra}, ~{::content}, ~{::toasts}, ~{::scripts})}">
+<head>
+    <title th:fragment="title">Sign In — EventPlanner</title>
+    <th:block th:fragment="head-extra"></th:block>
+</head>
+
+<div th:fragment="toasts"></div>
+
+<main th:fragment="content" class="login-experience">
+    <div class="auth-wrapper login-page">
+        <div class="login-card">
+            <section class="login-welcome-panel" aria-label="Welcome to EventPlanner">
+                <a class="login-brand" th:href="@{/}">
+                    <span class="login-brand-mark"><i class="bi bi-calendar2-event"></i></span>
+                    <span>EventPlanner</span>
+                </a>
+                <div class="login-welcome-copy">
+                    <span class="login-eyebrow">YOUR EVENT, WELL PLANNED</span>
+                    <h1>Welcome back.</h1>
+                    <p>Keep your event, budget, guests and checklist together in one easy place.</p>
+                </div>
+                <div class="login-decoration login-decoration-one" aria-hidden="true"></div>
+                <div class="login-decoration login-decoration-two" aria-hidden="true"></div>
+                <div class="login-decoration login-decoration-three" aria-hidden="true"></div>
+            </section>
+
+            <section class="login-form-panel">
+                <div class="login-form-content">
+                    <div class="mb-4">
+                        <span class="login-eyebrow login-eyebrow-muted">EVENTPLANNER ACCOUNT</span>
+                        <h2 class="login-heading">Sign in</h2>
+                        <p class="text-muted mb-0">Enter your details to continue planning.</p>
+                    </div>
+
+                    <div th:if="${successMessage}" class="alert alert-success mb-3" role="alert">
+                        <i class="bi bi-check-circle me-1"></i>
+                        <span th:text="${successMessage}"></span>
+                    </div>
+                    <div th:if="${loginError}" class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-circle me-1"></i>
+                        <span th:text="${loginError}"></span>
+                    </div>
+                    <div th:if="${rateLimitedMessage}" class="alert alert-warning" role="alert">
+                        <i class="bi bi-clock me-1"></i>
+                        <span th:text="${rateLimitedMessage}"></span>
+                    </div>
+                    <div th:if="${logoutMessage}" class="alert alert-info" role="alert">
+                        <i class="bi bi-info-circle me-1"></i>
+                        <span th:text="${logoutMessage}"></span>
+                    </div>
+
+                    <form th:action="@{/login}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label fw-semibold">Email address</label>
+                            <input type="email" id="username" name="username" class="form-control form-control-lg"
+                                   placeholder="you@example.com" autocomplete="username email" required autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label for="password" class="form-label fw-semibold">Password</label>
+                                <a th:href="@{/forgot-password}" class="small text-decoration-none">Forgot password?</a>
+                            </div>
+                            <div class="input-group">
+                                <input type="password" id="password" name="password" class="form-control form-control-lg"
+                                       placeholder="Enter your password" autocomplete="current-password" required>
+                                <button type="button" class="btn btn-outline-secondary"
+                                        onclick="togglePassword('password', this)" aria-label="Show or hide password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+                                Sign in <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <p class="text-center text-muted small mt-4 mb-0">
+                        New to EventPlanner?
+                        <a th:href="@{/register}" class="fw-semibold text-decoration-none">Create an account</a>
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<th:block th:fragment="scripts">
+<script>
+function togglePassword(id, btn) {
+    const inp = document.getElementById(id);
+    const icon = btn.querySelector('i');
+    if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+    } else {
+        inp.type = 'password';
+        icon.className = 'bi bi-eye';
+    }
+}
+</script>
+</th:block>
+</html>

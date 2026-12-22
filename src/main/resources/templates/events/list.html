@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::title}, ~{::head-extra}, ~{::content}, ~{::toasts}, ~{::scripts})}">
+<head>
+    <title th:fragment="title">My Events — EventPlanner</title>
+    <th:block th:fragment="head-extra"></th:block>
+</head>
+
+<div th:fragment="toasts"></div>
+
+<main th:fragment="content" class="event-list-page">
+    <div class="container py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">My Events</h1>
+                <p class="text-muted mb-0">Keep your dates, budget and guest responses in one place.</p>
+            </div>
+            <a th:href="@{/events/new}" class="btn btn-gold px-4">
+                <i class="bi bi-plus-lg me-1"></i>Create Event
+            </a>
+        </div>
+
+        <form th:action="@{/events}" method="get" class="card p-3 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label for="q" class="form-label small fw-semibold mb-1">Keyword</label>
+                    <input type="text" id="q" name="q" class="form-control" th:value="${q}"
+                           placeholder="Search title or venue...">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="type" class="form-label small fw-semibold mb-1">Type</label>
+                    <select id="type" name="type" class="form-select">
+                        <option value="">All types</option>
+                        <option th:each="t : ${eventTypes}" th:value="${t}" th:text="${t}"
+                                th:selected="${selectedType == t}"></option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="status" class="form-label small fw-semibold mb-1">Status</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="">All statuses</option>
+                        <option th:each="s : ${eventStatuses}" th:value="${s}" th:text="${s}"
+                                th:selected="${selectedStatus == s}"></option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="from" class="form-label small fw-semibold mb-1">From date</label>
+                    <input type="date" id="from" name="from" class="form-control" th:value="${from}">
+                </div>
+                <div class="col-6 col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                    <a th:href="@{/events}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <div th:if="${events.content().isEmpty()}" class="card p-5 text-center">
+            <p class="text-muted mb-3">No matching events found.</p>
+            <div><a th:href="@{/events/new}" class="btn btn-primary">Create an Event</a></div>
+        </div>
+
+        <div class="row g-3" th:if="${!events.content().isEmpty()}">
+            <div class="col-12 col-md-6" th:each="ev : ${events.content()}">
+                <div class="card event-list-card p-3 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h5 class="fw-bold mb-0">
+                                <a th:href="@{/events/{id}(id=${ev.id()})}"
+                                   class="text-decoration-none text-dark" th:text="${ev.title()}">Event</a>
+                            </h5>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${ev.status().name() == 'UPCOMING' ? 'badge-upcoming' : (ev.status().name() == 'ONGOING' ? 'badge-ongoing' : 'badge-completed')}"
+                                  th:text="${ev.status()}">UPCOMING</span>
+                        </div>
+                        <div class="text-muted small mb-2">
+                            <span th:text="${ev.type()}">WEDDING</span>
+                            &middot;
+                            <span th:text="${#temporals.format(ev.eventDate(), 'dd MMM yyyy')}"></span>
+                            <span th:if="${ev.location() != null}" th:text="' · ' + ${ev.location()}"></span>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+                        <span>Budget: <strong th:text="${ev.budget().percentUsed()} + '%'">0%</strong></span>
+                        <span>Guests: <strong th:text="${ev.guests().attending()} + '/' + ${ev.guests().invited()}">0/0</strong></span>
+                        <a th:href="@{/events/{id}(id=${ev.id()})}" class="btn btn-sm btn-primary">Manage</a>
+                    </div>
+                    <div class="event-list-meter mt-3" role="progressbar"
+                         th:attr="aria-valuenow=${ev.budget().percentUsed()},aria-valuemin=0,aria-valuemax=100,aria-label='Budget used for ' + ${ev.title()}">
+                        <div th:style="'width:' + ${ev.budget().percentUsed()} + '%' "></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav th:if="${events.totalPages() > 1}" class="mt-4" aria-label="Event pagination">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${events.page() == 0} ? 'disabled'">
+                    <a class="page-link" th:href="@{/events(q=${q},type=${selectedType},status=${selectedStatus},from=${from},to=${to},page=${events.page() - 1})}">Previous</a>
+                </li>
+                <li class="page-item" th:each="p : ${#numbers.sequence(0, events.totalPages() - 1)}"
+                    th:classappend="${p == events.page()} ? 'active'">
+                    <a class="page-link" th:href="@{/events(q=${q},type=${selectedType},status=${selectedStatus},from=${from},to=${to},page=${p})}"
+                       th:text="${p + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${events.last()} ? 'disabled'">
+                    <a class="page-link" th:href="@{/events(q=${q},type=${selectedType},status=${selectedStatus},from=${from},to=${to},page=${events.page() + 1})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+
+<th:block th:fragment="scripts"></th:block>
+</html>

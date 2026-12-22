@@ -1,0 +1,7 @@
+target/
+.mvn/timing.properties
+.idea/
+.vscode/
+*.iml
+*.log
+.env

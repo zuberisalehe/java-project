@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:lang="${#locale.language}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#176953">
+    <title>Dashboard — EventPlanner</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Bootstrap 5 & Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Dashboard Theme -->
+    <link rel="stylesheet" th:href="@{/css/dashboard.css(v='olive-workspace-3')}">
+
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+</head>
+<body class="dash-body">
+
+<div class="dash-shell">
+
+    <!-- ── Desktop Left Sidebar ─────────────────────────────────────── -->
+    <aside class="dash-sidebar" aria-label="Sidebar navigation">
+        <div>
+            <a class="dash-brand" th:href="@{/dashboard}">
+                <span class="dash-brand-mark"><i class="bi bi-calendar2-event"></i></span>
+                <span>EVENTPLAN</span>
+            </a>
+
+            <ul class="dash-nav">
+    <li class="dash-nav-heading">OVERVIEW</li>
+    <li><a class="dash-nav-link active" th:href="@{/dashboard}"><i class="bi bi-grid-1x2-fill"></i><span th:text="#{nav.dashboard}">Dashboard</span></a></li>
+    <li class="dash-nav-heading">PLAN AN EVENT</li>
+    <li><a class="dash-nav-link" th:href="@{/events}"><i class="bi bi-calendar3"></i><span th:text="#{nav.events}">Events</span></a></li>
+    <li><a class="dash-nav-link" th:href="@{/events/new}"><i class="bi bi-plus-circle"></i><span>Create event</span></a></li>
+    <li class="dash-nav-heading">EVENT TOOLS</li>
+    <li class="dash-nav-context" th:if="${stats.nextEventTitle() != null}"><i class="bi bi-calendar2-check"></i><span th:text="${stats.nextEventTitle()}">Next event</span></li>
+    <li class="dash-nav-context" th:if="${stats.nextEventTitle() == null}"><i class="bi bi-info-circle"></i><span>Choose an event to begin</span></li>
+    <li><a class="dash-nav-link" th:href="${stats.nextEventId() != null} ? @{/events/{id}(id=${stats.nextEventId()},tab='budget')} : @{/events}"><i class="bi bi-wallet2"></i><span>Budget</span></a></li>
+    <li><a class="dash-nav-link" th:href="${stats.nextEventId() != null} ? @{/events/{id}(id=${stats.nextEventId()},tab='guests')} : @{/events}"><i class="bi bi-people"></i><span>Guests &amp; RSVPs</span></a></li>
+    <li><a class="dash-nav-link dash-task-link" th:href="${stats.nextEventId() != null} ? @{/events/{id}(id=${stats.nextEventId()})} : @{/events}"><i class="bi bi-check2-square"></i><span>Tasks checklist</span></a></li>
+    <li sec:authorize="hasRole('ADMIN')" class="dash-nav-heading">ADMINISTRATION</li>
+    <li sec:authorize="hasRole('ADMIN')"><a class="dash-nav-link" th:href="@{/admin}"><i class="bi bi-shield-check"></i><span th:text="#{nav.admin}">Admin</span></a></li>
+</ul>
+        </div>
+
+        <div class="dash-sidebar-footer">
+            <div class="dash-lang-row">
+                <a class="dash-lang-pill"
+                   th:classappend="${#locale.language != 'sw'} ? 'active' : ''"
+                   th:href="@{/dashboard(lang='en')}">EN</a>
+                <a class="dash-lang-pill"
+                   th:classappend="${#locale.language == 'sw'} ? 'active' : ''"
+                   th:href="@{/dashboard(lang='sw')}">SW</a>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit" class="dash-logout-btn">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span th:text="#{nav.signOut}">LOGOUT</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- ── Mobile Offcanvas Sidebar ─────────────────────────────────── -->
+    <div class="offcanvas offcanvas-start dash-offcanvas" tabindex="-1" id="mobileSidebar"
+         aria-labelledby="mobileSidebarLabel">
+        <div class="offcanvas-header">
+            <a class="dash-brand pb-0" id="mobileSidebarLabel" th:href="@{/dashboard}">
+                <span class="dash-brand-mark"><i class="bi bi-calendar2-event"></i></span>
+                <span>EVENTPLAN</span>
+            </a>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                    aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column justify-content-between">
+            <ul class="dash-nav">
+    <li class="dash-nav-heading">OVERVIEW</li>
+    <li><a class="dash-nav-link active" th:href="@{/dashboard}"><i class="bi bi-grid-1x2-fill"></i><span th:text="#{nav.dashboard}">Dashboard</span></a></li>
+    <li class="dash-nav-heading">PLAN AN EVENT</li>
+    <li><a class="dash-nav-link" th:href="@{/events}"><i class="bi bi-calendar3"></i><span th:text="#{nav.events}">Events</span></a></li>
+    <li><a class="dash-nav-link" th:href="@{/events/new}"><i class="bi bi-plus-circle"></i><span>Create event</span></a></li>
+    <li class="dash-nav-heading">EVENT TOOLS</li>
+    <li class="dash-nav-context" th:if="${stats.nextEventTitle() != null}"><i class="bi bi-calendar2-check"></i><span th:text="${stats.nextEventTitle()}">Next event</span></li>
+    <li class="dash-nav-context" th:if="${stats.nextEventTitle() == null}"><i class="bi bi-info-circle"></i><span>Choose an event to begin</span></li>
+    <li><a class="dash-nav-link" th:href="${stats.nextEventId() != null} ? @{/events/{id}(id=${stats.nextEventId()},tab='budget')} : @{/events}"><i class="bi bi-wallet2"></i><span>Budget</span></a></li>
+    <li><a class="dash-nav-link" th:href="${stats.nextEventId() != null} ? @{/events/{id}(id=${stats.nextEventId()},tab='guests')} : @{/events}"><i class="bi bi-people"></i><span>Guests &amp; RSVPs</span></a></li>
+    <li><a class="dash-nav-link dash-task-link" th:href="${stats.nextEventId() != null} ? @{/events/{id}(id=${stats.nextEventId()})} : @{/events}"><i class="bi bi-check2-square"></i><span>Tasks checklist</span></a></li>
+    <li sec:authorize="hasRole('ADMIN')" class="dash-nav-heading">ADMINISTRATION</li>
+    <li sec:authorize="hasRole('ADMIN')"><a class="dash-nav-link" th:href="@{/admin}"><i class="bi bi-shield-check"></i><span th:text="#{nav.admin}">Admin</span></a></li>
+</ul>
+
+            <div class="dash-sidebar-footer">
+                <div class="dash-lang-row">
+                    <a class="dash-lang-pill" th:classappend="${#locale.language != 'sw'} ? 'active' : ''"
+                       th:href="@{/dashboard(lang='en')}">EN</a>
+                    <a class="dash-lang-pill" th:classappend="${#locale.language == 'sw'} ? 'active' : ''"
+                       th:href="@{/dashboard(lang='sw')}">SW</a>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit" class="dash-logout-btn">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span th:text="#{nav.signOut}">LOGOUT</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Main Workspace ───────────────────────────────────────────── -->
+    <main class="dash-main">
+
+        <!-- Olive Top Header Bar -->
+        <header class="dash-topbar">
+            <div class="dash-topbar-left">
+                <button class="dash-menu-toggle d-lg-none" type="button"
+                        data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar"
+                        aria-label="Open menu">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+
+                <form th:action="@{/dashboard}" method="get" class="dash-search-form">
+                    <div class="dash-search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" name="q" th:value="${q}" placeholder="Search events..."
+                               aria-label="Search events">
+                    </div>
+                </form>
+            </div>
+
+            <div class="dash-topbar-right">
+                <a th:href="@{/events/new}" class="dash-top-cta">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Create Event</span>
+                </a>
+                <div class="dash-user-chip">
+                    <span class="dash-user-name" th:text="${displayName}">ORGANIZER</span>
+                    <span class="dash-avatar"
+                          th:text="${displayName != null and !displayName.isBlank() ? #strings.toUpperCase(#strings.substring(displayName, 0, 1)) : 'U'}">U</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Flash message -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle me-1"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <section class="dash-welcome mb-4" aria-label="Dashboard introduction">
+            <div>
+                <span class="dash-welcome-kicker">YOUR EVENT PLANNER</span>
+                <h1>Planning overview</h1>
+                <p>Choose Events to start planning, then manage its budget, guests and checklist from the menu.</p>
+            </div>
+            <a th:href="@{/events/new}" class="dash-welcome-action"><i class="bi bi-plus-lg"></i> Start an event</a>
+        </section>
+
+        <!-- Two-Column Dashboard Grid -->
+        <div class="row g-4 align-items-start" id="dashboardHome">
+
+            <!-- Left Column: KPI Row + Area Trend Chart + Calendar Strip -->
+            <div class="col-12 col-xl-8">
+
+                <!-- 3 KPI Cards (2 White + 1 Featured Olive) -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-sm-4">
+                        <div class="kpi-card">
+                            <span class="kpi-icon-circle">
+                                <i class="bi bi-calendar-check"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="kpi-label">Total Events</div>
+                                <div class="kpi-value" th:text="${stats.totalEvents()}">0</div>
+                                <div class="kpi-sub">
+                                    <span th:text="${stats.upcomingEvents()}">0</span> upcoming
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-4">
+                        <div class="kpi-card">
+                            <span class="kpi-icon-circle">
+                                <i class="bi bi-people"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="kpi-label">Pending RSVPs</div>
+                                <div class="kpi-value" th:text="${stats.pendingGuests()}">0</div>
+                                <div class="kpi-sub">
+                                    of <span th:text="${analytics.totalInvitedGuests()}">0</span> invited
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-4">
+                        <div class="kpi-card kpi-card-featured">
+                            <span class="kpi-icon-circle">
+                                <i class="bi bi-hourglass-split"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="kpi-label">Next Event</div>
+                                <div class="kpi-value"
+                                     th:if="${stats.nextEventDaysRemaining() != null}"
+                                     th:text="${stats.nextEventDaysRemaining() == 0 ? 'Today' : stats.nextEventDaysRemaining() + 'd'}">
+                                    0d
+                                </div>
+                                <div class="kpi-value fs-5"
+                                     th:if="${stats.nextEventDaysRemaining() == null}">
+                                    None
+                                </div>
+                                <div class="kpi-sub text-truncate"
+                                     th:text="${stats.nextEventTitle() != null ? stats.nextEventTitle() : 'Schedule an event'}">
+                                    Schedule an event
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Smooth Gradient Area Chart Card -->
+                <div class="dash-card p-3 p-md-4 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h2 class="h6 fw-bold mb-0">Event Spending Overview</h2>
+                            <small class="text-muted">Total spent in TZS across your scheduled events</small>
+                        </div>
+                        <span class="badge rounded-pill text-bg-light border fw-semibold px-3 py-2">
+                            Budget: TZS <span th:text="${#numbers.formatDecimal(analytics.totalBudgetAllEvents(), 1, 'COMMA', 0, 'POINT')}">0</span>
+                        </span>
+                    </div>
+
+                    <div th:if="${analytics.trendLabels().isEmpty()}" class="text-center py-5">
+                        <i class="bi bi-graph-up fs-2 text-muted d-block mb-2"></i>
+                        <p class="text-muted small mb-3">Create an event and log expenses to see your spending curve.</p>
+                        <a th:href="@{/events/new}" class="btn btn-dash-primary btn-sm px-4">Create Event</a>
+                    </div>
+
+                    <div th:if="${!analytics.trendLabels().isEmpty()}" style="height:230px">
+                        <canvas id="spendingAreaChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Monthly Calendar Strip -->
+                <div class="dash-card p-3 p-md-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0" th:text="${analytics.currentMonthLabel()}">December 2026</h2>
+                        <a th:href="@{/events}" class="small fw-semibold text-decoration-none"
+                           style="color:var(--dash-blue)">
+                            View all events <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="cal-strip">
+                        <div class="cal-day"
+                             th:each="day : ${analytics.calendarDays()}"
+                             th:classappend="${day.today()} ? 'today' : ''">
+                            <span class="cal-day-name" th:text="${day.dayOfWeek()}">Mon</span>
+                            <span class="cal-day-num" th:text="${day.dayOfMonth()}">1</span>
+                            <span class="cal-day-dot" th:if="${day.hasEvent()}"></span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Budget Breakdown Donut + Guest & Task Pulse -->
+            <div class="col-12 col-xl-4">
+
+                <!-- Donut Card (Top Product Sale style) -->
+                <div class="dash-card p-3 p-md-4 mb-4">
+                    <h2 class="h6 fw-bold mb-3">Budget Breakdown</h2>
+
+                    <div th:if="${analytics.topCategories().isEmpty()}" class="text-center py-4">
+                        <p class="text-muted small mb-0">No expenses logged yet across your events.</p>
+                    </div>
+
+                    <div th:if="${!analytics.topCategories().isEmpty()}"
+                         class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="donut-wrapper mx-auto mx-sm-0">
+                            <canvas id="categoryDonutChart"></canvas>
+                            <div class="donut-center">
+                                <span class="donut-center-label">Total Spent</span>
+                                <span class="donut-center-value" th:text="${analytics.formattedTotalSpent()}">0</span>
+                            </div>
+                        </div>
+
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="d-flex align-items-center justify-content-between gap-2 py-1 small"
+                                 th:each="cat, stat : ${analytics.topCategories()}"
+                                 th:if="${stat.index < 5}">
+                                <div class="d-flex align-items-center gap-2 min-w-0">
+                                    <span class="legend-dot"
+                                          th:style="'background:' + (${stat.index == 0} ? '#176953' : (${stat.index == 1} ? '#0d0f14' : (${stat.index == 2} ? '#d3d7e4' : (${stat.index == 3} ? '#5c6cff' : '#4b5563'))))"></span>
+                                    <span class="text-truncate fw-medium" th:text="${cat.category()}">VENUE</span>
+                                </div>
+                                <span class="fw-bold" th:text="${cat.percent()} + '%'">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Horizontal Progress Bars Card (Traffic Source style) -->
+                <div class="dash-card p-3 p-md-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h6 fw-bold mb-0">Guest &amp; Task Pulse</h2>
+                        <span class="small text-muted" th:text="${analytics.totalInvitedGuests()} + ' guests'">0 guests</span>
+                    </div>
+
+                    <div class="pulse-row">
+                        <span class="pulse-label">Attending</span>
+                        <div class="pulse-track">
+                            <div class="pulse-fill-blue" th:style="'width:' + ${analytics.attendingPercent()} + '%'"></div>
+                        </div>
+                        <span class="pulse-pct" th:text="${analytics.attendingPercent()} + '%'">0%</span>
+                    </div>
+
+                    <div class="pulse-row">
+                        <span class="pulse-label">Maybe</span>
+                        <div class="pulse-track">
+                            <div class="pulse-fill-dark" th:style="'width:' + ${analytics.maybePercent()} + '%'"></div>
+                        </div>
+                        <span class="pulse-pct" th:text="${analytics.maybePercent()} + '%'">0%</span>
+                    </div>
+
+                    <div class="pulse-row">
+                        <span class="pulse-label">Pending</span>
+                        <div class="pulse-track">
+                            <div class="pulse-fill-blue" th:style="'width:' + ${analytics.pendingPercent()} + '%'"></div>
+                        </div>
+                        <span class="pulse-pct" th:text="${analytics.pendingPercent()} + '%'">0%</span>
+                    </div>
+
+                    <div class="pulse-row">
+                        <span class="pulse-label">Tasks Done</span>
+                        <div class="pulse-track">
+                            <div class="pulse-fill-dark" th:style="'width:' + ${analytics.taskCompletionPercent()} + '%'"></div>
+                        </div>
+                        <span class="pulse-pct" th:text="${analytics.taskCompletionPercent()} + '%'">0%</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Filter & Event List Section -->
+        <section class="mt-4">
+            <form th:action="@{/dashboard}" method="get" class="dash-card p-3 mb-3">
+                <input type="hidden" name="q" th:value="${q}">
+                <div class="row g-2 align-items-end">
+                    <div class="col-6 col-md-3">
+                        <label for="type" class="form-label small fw-semibold mb-1">Type</label>
+                        <select id="type" name="type" class="form-select">
+                            <option value="">All types</option>
+                            <option th:each="t : ${eventTypes}" th:value="${t}" th:text="${t}"
+                                    th:selected="${selectedType == t}"></option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label for="status" class="form-label small fw-semibold mb-1">Status</label>
+                        <select id="status" name="status" class="form-select">
+                            <option value="">All statuses</option>
+                            <option th:each="s : ${eventStatuses}" th:value="${s}" th:text="${s}"
+                                    th:selected="${selectedStatus == s}"></option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label for="from" class="form-label small fw-semibold mb-1">From date</label>
+                        <input type="date" id="from" name="from" class="form-control" th:value="${from}">
+                    </div>
+                    <div class="col-6 col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-dash-primary w-100">Filter</button>
+                        <a th:href="@{/dashboard}" class="btn btn-outline-secondary">Reset</a>
+                    </div>
+                </div>
+            </form>
+
+            <div th:if="${events.content().isEmpty()}" class="dash-card p-5 text-center">
+                <i class="bi bi-calendar-plus fs-1 text-muted mb-2"></i>
+                <h3 class="h5 fw-bold">No events found</h3>
+                <p class="text-muted mb-3">Create your first event to start tracking budgets, guests, and tasks.</p>
+                <a th:href="@{/events/new}" class="btn btn-dash-primary px-4">Create Event</a>
+            </div>
+
+            <div class="row g-3" th:if="${!events.content().isEmpty()}">
+                <div class="col-12 col-lg-6" th:each="ev : ${events.content()}">
+                    <div class="dash-card p-3 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <a th:href="@{/events/{id}(id=${ev.id()})}"
+                                       class="h6 fw-bold text-decoration-none text-dark me-2"
+                                       th:text="${ev.title()}">Event Title</a>
+                                    <span class="badge rounded-pill"
+                                          th:classappend="${ev.status().name() == 'UPCOMING' ? 'badge-upcoming' : (ev.status().name() == 'ONGOING' ? 'badge-ongoing' : 'badge-completed')}"
+                                          th:text="${ev.status()}">UPCOMING</span>
+                                    <span class="badge bg-light text-dark border ms-1" th:text="${ev.type()}">WEDDING</span>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <a th:href="@{/events/{id}(id=${ev.id()})}" class="btn btn-sm btn-dash-primary">Open</a>
+                                    <a th:href="@{/events/{id}/edit(id=${ev.id()})}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                </div>
+                            </div>
+
+                            <div class="text-muted small mb-3">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                <span th:text="${#temporals.format(ev.eventDate(), 'dd MMM yyyy')}">20 Mar 2027</span>
+                                <span th:if="${ev.eventTime() != null}"
+                                      th:text="' · ' + ${#temporals.format(ev.eventTime(), 'HH:mm')}"></span>
+                                <span th:if="${ev.location() != null}"
+                                      th:text="' · ' + ${ev.location()}"></span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>
+                                    <span th:text="${ev.currency()}">TZS</span>
+                                    <strong th:text="${#numbers.formatDecimal(ev.budget().totalSpent(), 1, 'COMMA', 0, 'POINT')}">0</strong>
+                                    /
+                                    <span th:text="${#numbers.formatDecimal(ev.budget().totalBudget(), 1, 'COMMA', 0, 'POINT')}">0</span>
+                                </span>
+                                <span class="fw-bold" th:text="${ev.budget().percentUsed()} + '%'">0%</span>
+                            </div>
+                            <div class="progress mb-2" style="height:7px"
+                                 th:classappend="${ev.budget().overBudget() ? 'budget-bar-red' : (ev.budget().percentUsed().doubleValue() >= 75.0 ? 'budget-bar-amber' : 'budget-bar-green')}">
+                                <div class="progress-bar" role="progressbar"
+                                     th:style="'width:' + ${ev.budget().percentUsed().doubleValue() > 100 ? 100 : ev.budget().percentUsed().doubleValue()} + '%'"></div>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted">
+                                <span>
+                                    <i class="bi bi-people me-1"></i>
+                                    <strong class="text-dark" th:text="${ev.guests().attending()}">0</strong>/<span th:text="${ev.guests().invited()}">0</span> attending
+                                </span>
+                                <span>
+                                    <i class="bi bi-check2-square me-1"></i>
+                                    <strong class="text-dark" th:text="${ev.tasks().completed()}">0</strong>/<span th:text="${ev.tasks().total()}">0</span> tasks
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <nav th:if="${events.totalPages() > 1}" class="mt-4" aria-label="Event pagination">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" th:classappend="${events.page() == 0} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/dashboard(q=${q},type=${selectedType},status=${selectedStatus},from=${from},to=${to},page=${events.page() - 1})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="p : ${#numbers.sequence(0, events.totalPages() - 1)}"
+                        th:classappend="${p == events.page()} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/dashboard(q=${q},type=${selectedType},status=${selectedStatus},from=${from},to=${to},page=${p})}"
+                           th:text="${p + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${events.last()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/dashboard(q=${q},type=${selectedType},status=${selectedStatus},from=${from},to=${to},page=${events.page() + 1})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </section>
+
+        <iframe id="moduleWorkspace" class="module-workspace" title="Module workspace" hidden></iframe>
+    </main>
+</div>
+
+<!-- Bootstrap 5 & Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+<script th:inline="javascript">
+(function () {
+    const trendLabels = /*[[${analytics.trendLabels()}]]*/ [];
+    const trendSpent = /*[[${analytics.trendSpentValues()}]]*/ [];
+    const categories = /*[[${analytics.topCategories()}]]*/ [];
+
+    const areaEl = document.getElementById('spendingAreaChart');
+    if (areaEl && trendLabels.length > 0) {
+        const ctx = areaEl.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 220);
+        grad.addColorStop(0, 'rgba(23, 105, 83, 0.38)');
+        grad.addColorStop(1, 'rgba(23, 105, 83, 0.02)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: trendLabels,
+                datasets: [{
+                    label: 'Spent (TZS)',
+                    data: trendSpent,
+                    borderColor: '#176953',
+                    borderWidth: 2.5,
+                    backgroundColor: grad,
+                    fill: true,
+                    tension: 0.45,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#176953',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#11131a',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#7a8094', font: { size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: '#eceef5' },
+                        ticks: { color: '#7a8094', font: { size: 11 } }
+                    }
+                }
+            }
+        });
+    }
+
+    const donutEl = document.getElementById('categoryDonutChart');
+    if (donutEl && categories.length > 0) {
+        const palette = ['#176953', '#0d0f14', '#d3d7e4', '#5c6cff', '#4b5563', '#9ca3b4'];
+        new Chart(donutEl, {
+            type: 'doughnut',
+            data: {
+                labels: categories.map(c => c.category),
+                datasets: [{
+                    data: categories.map(c => c.total),
+                    backgroundColor: categories.map((_, idx) => palette[idx % palette.length]),
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '72%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#11131a',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
+                }
+            }
+        });
+    }
+})();
+</script>
+<script>
+(function () {
+    const frame = document.getElementById('moduleWorkspace');
+    const home = document.getElementById('dashboardHome');
+    const navLinks = Array.from(document.querySelectorAll('.dash-nav-link'));
+    function openModule(url, activeLink) {
+        home.hidden = true;
+        frame.hidden = false;
+        if (activeLink && activeLink.classList.contains('dash-task-link')) url += '#tasks-section';
+        frame.src = url;
+        navLinks.forEach(item => item.classList.toggle('active', item === activeLink));
+    }
+    function showHome() {
+        frame.hidden = true;
+        frame.removeAttribute('src');
+        home.hidden = false;
+        navLinks.forEach(link => link.classList.toggle('active', new URL(link.href).pathname === '/dashboard'));
+    }
+    navLinks.forEach(link => {
+        if (new URL(link.href).pathname === '/dashboard') {
+            link.addEventListener('click', event => { event.preventDefault(); showHome(); });
+        } else {
+            link.addEventListener('click', event => { event.preventDefault(); openModule(link.href, link); });
+        }
+    });
+    const createLink = document.querySelector('.dash-top-cta');
+    if (createLink) createLink.addEventListener('click', event => { event.preventDefault(); openModule(createLink.href, null); });
+    frame.addEventListener('load', () => {
+        try {
+            const doc = frame.contentDocument;
+            if (!doc || doc.getElementById('dashboard-embed-style')) return;
+            const style = doc.createElement('style');
+            style.id = 'dashboard-embed-style';
+            style.textContent = 'nav.navbar-ep{display:none!important} body{background:#f6f8f7!important} body main.container{padding-top:18px!important}';
+            doc.head.appendChild(style);
+        } catch (error) { /* Workspace is limited to same-origin application pages. */ }
+    });
+})();
+</script>
+</body>
+</html>
