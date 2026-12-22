@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: eventplanner-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: h2
+      - key: APP_BASE_URL
+        sync: false
+      - key: NOTIFICATIONS_MODE
+        value: mock
