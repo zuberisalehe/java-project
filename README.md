@@ -1,5 +1,8 @@
 # EventPlanner
 
+**Portfolio:** [Zuberisalehe](https://zuberisalehe.github.io/my-website/) · [GitHub profile](https://github.com/zuberisalehe)
+
+
 EventPlanner is a Java 17 / Spring Boot web app for planning Tanzanian events, tracking budgets, managing guests, and collecting RSVPs. The application defaults to demo-safe notification mode; external messaging and Google Calendar integrations are optional.
 
 ## Requirements
