@@ -254,7 +254,7 @@
                     </div>
 
                     <div th:if="${!analytics.trendLabels().isEmpty()}" style="height:230px">
-                        <canvas id="spendingAreaChart"></canvas>
+                        <div id="spendingAreaChart" style="height:230px"></div>
                     </div>
                 </div>
 
@@ -295,7 +295,7 @@
                     <div th:if="${!analytics.topCategories().isEmpty()}"
                          class="d-flex flex-wrap align-items-center justify-content-between gap-3">
                         <div class="donut-wrapper mx-auto mx-sm-0">
-                            <canvas id="categoryDonutChart"></canvas>
+                            <div id="categoryDonutChart" style="width:100%;height:100%"></div>
                             <div class="donut-center">
                                 <span class="donut-center-label">Total Spent</span>
                                 <span class="donut-center-value" th:text="${analytics.formattedTotalSpent()}">0</span>
@@ -488,97 +488,13 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-
+<script th:src="@{/js/dashboard-charts.js(v='1')}"></script>
 <script th:inline="javascript">
-(function () {
-    const trendLabels = /*[[${analytics.trendLabels()}]]*/ [];
-    const trendSpent = /*[[${analytics.trendSpentValues()}]]*/ [];
-    const categories = /*[[${analytics.topCategories()}]]*/ [];
-
-    const areaEl = document.getElementById('spendingAreaChart');
-    if (areaEl && trendLabels.length > 0) {
-        const ctx = areaEl.getContext('2d');
-        const grad = ctx.createLinearGradient(0, 0, 0, 220);
-        grad.addColorStop(0, 'rgba(23, 105, 83, 0.38)');
-        grad.addColorStop(1, 'rgba(23, 105, 83, 0.02)');
-
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: trendLabels,
-                datasets: [{
-                    label: 'Spent (TZS)',
-                    data: trendSpent,
-                    borderColor: '#176953',
-                    borderWidth: 2.5,
-                    backgroundColor: grad,
-                    fill: true,
-                    tension: 0.45,
-                    pointRadius: 3,
-                    pointHoverRadius: 6,
-                    pointBackgroundColor: '#176953',
-                    pointBorderColor: '#ffffff',
-                    pointBorderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#11131a',
-                        padding: 10,
-                        cornerRadius: 8
-                    }
-                },
-                scales: {
-                    x: {
-                        grid: { display: false },
-                        ticks: { color: '#7a8094', font: { size: 11 } }
-                    },
-                    y: {
-                        beginAtZero: true,
-                        border: { display: false },
-                        grid: { color: '#eceef5' },
-                        ticks: { color: '#7a8094', font: { size: 11 } }
-                    }
-                }
-            }
-        });
-    }
-
-    const donutEl = document.getElementById('categoryDonutChart');
-    if (donutEl && categories.length > 0) {
-        const palette = ['#176953', '#0d0f14', '#d3d7e4', '#5c6cff', '#4b5563', '#9ca3b4'];
-        new Chart(donutEl, {
-            type: 'doughnut',
-            data: {
-                labels: categories.map(c => c.category),
-                datasets: [{
-                    data: categories.map(c => c.total),
-                    backgroundColor: categories.map((_, idx) => palette[idx % palette.length]),
-                    borderWidth: 0,
-                    hoverOffset: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '72%',
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#11131a',
-                        padding: 10,
-                        cornerRadius: 8
-                    }
-                }
-            }
-        });
-    }
-})();
+    renderDashboardCharts(
+        /*[[${analytics.trendLabels()}]]*/ [],
+        /*[[${analytics.trendSpentValues()}]]*/ [],
+        /*[[${analytics.topCategories()}]]*/ []
+    );
 </script>
 <script>
 (function () {
