@@ -603,3 +603,247 @@ body:has(.register-experience) .navbar-ep { display: none; }
 .rsvp-choice-group .btn { min-height: 50px; white-space: normal; }
 .public-rsvp-page .form-control { min-height: 48px; }
 .public-rsvp-page textarea.form-control { min-height: 96px; }
+
+/* Responsive foundations shared by public, account and event pages. */
+html {
+    min-width: 320px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    min-width: 320px;
+    overflow-x: clip;
+}
+
+img,
+svg,
+video,
+canvas {
+    max-width: 100%;
+}
+
+main,
+section,
+.container,
+.container-fluid,
+.row,
+.card,
+.modal-content {
+    min-width: 0;
+}
+
+.container,
+.container-fluid {
+    --bs-gutter-x: clamp(1rem, 3vw, 1.5rem);
+}
+
+.form-control,
+.form-select,
+.input-group,
+.input-group > .form-control,
+.input-group > .form-select {
+    min-width: 0;
+}
+
+.table-responsive {
+    max-width: 100%;
+}
+
+.table-responsive table {
+    min-width: 560px;
+}
+
+.event-detail-page .table-responsive-cards {
+    min-width: 0;
+}
+
+.event-detail-page .table-responsive-cards table {
+    min-width: 0;
+}
+
+.event-list-card h5,
+.event-detail-page h1,
+.event-detail-page .badge,
+.event-detail-page .text-muted,
+.event-detail-page td,
+.event-detail-page th,
+.event-detail-page .form-text,
+.toast-container {
+    overflow-wrap: anywhere;
+}
+
+.event-detail-page canvas,
+#spendingAreaChart,
+#categoryDonutChart {
+    display: block;
+    max-width: 100%;
+}
+
+@media (max-width: 767.98px) {
+    .navbar-ep .container {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
+    .navbar-ep .navbar-brand {
+        max-width: calc(100% - 64px);
+        overflow: hidden;
+        font-size: 1.2rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .navbar-ep .navbar-collapse {
+        padding: .5rem 0 .75rem;
+    }
+
+    .event-detail-page .container,
+    .event-list-page > .container {
+        padding-top: 1rem !important;
+        padding-bottom: 1.5rem !important;
+    }
+
+    .event-detail-page .card,
+    .event-list-page .card {
+        padding: 1rem !important;
+    }
+
+    .event-detail-page .event-actions,
+    .event-detail-page .d-flex.justify-content-between {
+        min-width: 0;
+    }
+
+    .event-detail-page .modal-dialog {
+        margin: .75rem;
+    }
+
+    .event-detail-page .modal-footer {
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .event-detail-page .modal-footer > *,
+    .event-detail-page .modal-footer form,
+    .event-detail-page .modal-footer form .btn {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .container,
+    .container-fluid {
+        --bs-gutter-x: 1rem;
+    }
+
+    h1.display-1,
+    h1.display-2,
+    h1.display-3,
+    .display-heading {
+        font-size: clamp(2rem, 11vw, 3rem);
+        line-height: 1.05;
+    }
+
+    .event-list-page > .container > .d-flex:first-child {
+        align-items: stretch !important;
+    }
+
+    .event-list-page > .container > .d-flex:first-child > .btn {
+        width: 100%;
+    }
+
+    .event-list-card > .d-flex.justify-content-between {
+        flex-wrap: wrap;
+        gap: .65rem;
+    }
+
+    .event-list-card > .d-flex.justify-content-between > :last-child {
+        width: 100%;
+    }
+
+    .event-detail-page .table-responsive-cards thead {
+        display: none;
+    }
+
+    .event-detail-page .table-responsive-cards tbody,
+    .event-detail-page .table-responsive-cards tbody tr {
+        display: block;
+        width: 100%;
+    }
+
+    .event-detail-page .table-responsive-cards tbody tr {
+        margin-bottom: .75rem;
+        padding: .35rem 0;
+        border: 1px solid #e4e9e6;
+        border-radius: 10px;
+        background: #fff;
+    }
+
+    .event-detail-page .table-responsive-cards tbody td {
+        display: grid;
+        grid-template-columns: minmax(5.25rem, .8fr) minmax(0, 1.6fr);
+        gap: .5rem;
+        width: 100%;
+        padding: .55rem .7rem;
+        border: 0;
+        text-align: left !important;
+        white-space: normal;
+    }
+
+    .event-detail-page .table-responsive-cards tbody td::before {
+        content: attr(data-label);
+        color: var(--ep-neutral-muted);
+        font-size: .76rem;
+        font-weight: 700;
+    }
+
+    .event-detail-page .table-responsive-cards tbody td[data-label="Actions"] > div,
+    .event-detail-page .table-responsive-cards tbody td[data-label="Actions"] form {
+        justify-self: start;
+    }
+
+    .event-detail-page .table-responsive-cards tbody td form.row {
+        grid-column: 1 / -1;
+        width: 100%;
+        margin: 0;
+    }
+
+    .event-detail-page .table-responsive-cards tbody td form.row > * {
+        width: 100%;
+    }
+
+    .event-detail-page .nav-pills .nav-link {
+        padding: .55rem .75rem;
+        font-size: .86rem;
+    }
+
+    .event-detail-page .modal-footer {
+        justify-content: stretch;
+    }
+
+    .event-detail-page .modal-footer > .btn,
+    .event-detail-page .modal-footer form,
+    .event-detail-page .modal-footer form .btn {
+        width: 100%;
+    }
+
+    .auth-wrapper,
+    .rsvp-wrapper {
+        padding: 16px 12px;
+    }
+
+    footer .container {
+        line-height: 1.8;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}

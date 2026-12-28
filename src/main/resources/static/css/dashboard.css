@@ -598,3 +598,183 @@ body.dash-body {
 .dash-welcome-action { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; flex: 0 0 auto; padding: 0 16px; border-radius: 10px; background: var(--dash-blue); color: #fff; font-size: .84rem; font-weight: 700; text-decoration: none; }
 .dash-welcome-action:hover { background: var(--dash-blue-bright); color: #fff; }
 @media (max-width: 575.98px) { .dash-welcome { align-items: flex-start; flex-direction: column; padding: 18px; } }
+
+/* Dashboard layout scales from wide workspaces down to compact phones. */
+.dash-shell,
+.dash-main,
+.dash-topbar,
+.dash-topbar-left,
+.dash-topbar-right,
+.kpi-card,
+.dash-card,
+.module-workspace {
+    min-width: 0;
+}
+
+.dash-main > *,
+.dash-main .row > *,
+.dash-main canvas,
+.dash-main svg {
+    max-width: 100%;
+}
+
+.dash-card,
+.kpi-card,
+.dash-welcome {
+    overflow-wrap: anywhere;
+}
+
+.dash-search-box input {
+    min-width: 0;
+}
+
+.module-workspace {
+    min-height: max(28rem, calc(100svh - 150px));
+}
+
+@media (min-width: 1400px) {
+    .dash-main {
+        padding-right: clamp(24px, 3vw, 52px);
+        padding-left: clamp(24px, 3vw, 52px);
+    }
+}
+
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .kpi-card {
+        gap: 10px;
+        padding: 13px;
+    }
+
+    .kpi-icon-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 1.05rem;
+    }
+
+    .kpi-value {
+        font-size: clamp(1.15rem, 3vw, 1.5rem);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .dash-main {
+        padding: 12px 12px 28px;
+    }
+
+    .dash-topbar {
+        flex-wrap: wrap;
+        align-items: center;
+        border-radius: 12px;
+        gap: 10px;
+    }
+
+    .dash-topbar-left {
+        flex: 1 1 100%;
+    }
+
+    .dash-search-form {
+        max-width: none;
+    }
+
+    .dash-topbar-right {
+        justify-content: flex-end;
+        width: 100%;
+    }
+
+    .dash-welcome {
+        gap: 14px;
+    }
+
+    .dash-welcome-action {
+        width: 100%;
+    }
+
+    .module-workspace {
+        min-height: max(24rem, calc(100svh - 130px));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .dash-main {
+        padding: 10px 10px 24px;
+    }
+
+    .dash-topbar {
+        padding: 9px;
+        margin-bottom: 14px;
+    }
+
+    .dash-topbar-left {
+        gap: 8px;
+    }
+
+    .dash-menu-toggle {
+        width: 40px;
+        height: 40px;
+    }
+
+    .dash-search-box {
+        min-height: 40px;
+        padding: 5px 10px;
+    }
+
+    .dash-topbar-right {
+        gap: 8px;
+    }
+
+    .dash-user-chip {
+        gap: 0;
+        padding-left: 8px;
+    }
+
+    .dash-avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    .dash-top-cta {
+        min-height: 40px;
+        padding: 6px 12px;
+    }
+
+    .kpi-card {
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .kpi-value {
+        font-size: 1.5rem;
+    }
+
+    .donut-wrapper {
+        width: min(156px, 42vw);
+        height: min(156px, 42vw);
+    }
+
+    .cal-strip {
+        gap: 2px;
+    }
+
+    .cal-day {
+        padding: 8px 2px;
+        border-radius: 12px;
+    }
+
+    .cal-day-name {
+        font-size: .65rem;
+    }
+
+    .pulse-row {
+        grid-template-columns: minmax(58px, .75fr) minmax(0, 1fr) 34px;
+    }
+
+    .pulse-label {
+        overflow: hidden;
+        font-size: .75rem;
+        text-overflow: ellipsis;
+    }
+
+    .dash-offcanvas {
+        width: min(84vw, 300px) !important;
+    }
+}
