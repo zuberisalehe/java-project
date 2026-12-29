@@ -10,4 +10,4 @@ COPY --from=build /workspace/target/event-planner-1.0.0-SNAPSHOT.jar /app/event-
 ENV SPRING_PROFILES_ACTIVE=prod
 ENV APP_BASE_URL=https://java-project.rimbra.live
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "exec java -Dserver.port=${PORT:-8080} -jar /app/event-planner.jar"]
+ENTRYPOINT ["sh", "-c", "exec java -Xms64m -Xmx256m -XX:+UseSerialGC -Dserver.port=${PORT:-8080} -jar /app/event-planner.jar"]
