@@ -51,6 +51,9 @@
             svg.appendChild(node('path', { d: line, fill: 'none', stroke: primary, 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
         }
         points.forEach((p, i) => {
+            if (points.length === 1) {
+                svg.appendChild(node('circle', { cx: p.x, cy: p.y, r: 4, fill: primary, stroke: '#fff', 'stroke-width': 2 }));
+            }
             const dot = node('circle', { cx: p.x, cy: p.y, r: 7, fill: 'transparent' });
             dot.appendChild(node('title', {}, `${labels[i]}: TZS ${values[i].toLocaleString('en')}`));
             svg.appendChild(dot);
