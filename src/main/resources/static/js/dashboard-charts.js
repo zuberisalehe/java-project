@@ -88,3 +88,5 @@
         if (ring && categories.length) donut(ring, categories);
     };
 })();
+
+// Spending area uses the EventPlanner primary color and real event totals.
