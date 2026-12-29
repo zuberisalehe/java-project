@@ -4,7 +4,11 @@ import com.eventplanner.guest.dto.PublicRsvpDetailsResponse;
 import com.eventplanner.guest.dto.PublicRsvpForm;
 import com.eventplanner.guest.service.GuestService;
 import jakarta.validation.Valid;
+import com.eventplanner.shared.exception.ResourceNotFoundException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +24,15 @@ public class PublicRsvpController {
 
     public PublicRsvpController(GuestService guestService) {
         this.guestService = guestService;
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String invitationNotFound(Model model) {
+        model.addAttribute("status", 404);
+        model.addAttribute("error", "Invitation unavailable");
+        model.addAttribute("message", "This RSVP link is no longer available. Please ask the event host for a new invitation. Kiungo hiki hakipatikani. Omba mwaliko mpya kwa mwandalizi.");
+        return "error/error";
     }
 
     @GetMapping("/rsvp/{token}")
