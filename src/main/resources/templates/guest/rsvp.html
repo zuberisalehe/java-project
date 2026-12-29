@@ -23,10 +23,10 @@
             <p class="text-muted mt-3" th:if="${invitation.event().description() != null}"
                th:text="${invitation.event().description()}">Event description</p>
 
-            <div class="alert alert-success mt-4" role="status" th:if="${submitted}">
+            <div class="alert alert-success mt-4" role="status" th:if="${submitted == true}">
                 <span th:text="#{rsvp.thanks}">Thank you. Your RSVP has been recorded.</span>
             </div>
-            <div class="alert alert-primary mt-4" role="status" th:if="${!submitted and invitation.status().name() != 'PENDING'}">
+            <div class="alert alert-primary mt-4" role="status" th:if="${submitted != true and invitation.status().name() != 'PENDING'}">
                 Your current RSVP is <strong th:text="${invitation.status()}">ATTENDING</strong>. You can update your response below.
             </div>
             <div class="alert alert-info mt-4" th:if="${invitation.completed()}">
