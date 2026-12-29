@@ -25,12 +25,33 @@
             label(svg, left - 7, y + 4, compact(max * i / 4), 'end');
         }
         const points = values.map((v, i) => ({ x: values.length === 1 ? (left + right) / 2 : left + (right - left) * i / (values.length - 1), y: bottom - (bottom - top) * v / max }));
+        const primary = getComputedStyle(document.documentElement).getPropertyValue('--ep-primary').trim() || '#176953';
         if (points.length > 1) {
-            const line = points.map((p, i) => `${i ? 'L' : 'M'} ${p.x} ${p.y}`).join(' ');
-            svg.appendChild(node('path', { d: line, fill: 'none', stroke: '#176953', 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+            // Smooth the line while keeping it within the range of the data.
+            const slopes = points.slice(1).map((p, i) => (p.y - points[i].y) / (p.x - points[i].x));
+            const tangents = points.map((p, i) => {
+                if (i === 0) return slopes[0];
+                if (i === points.length - 1) return slopes[i - 1];
+                const a = slopes[i - 1], b = slopes[i];
+                return a * b <= 0 ? 0 : 2 * a * b / (a + b);
+            });
+            let line = `M ${points[0].x} ${points[0].y}`;
+            for (let i = 1; i < points.length; i++) {
+                const a = points[i - 1], b = points[i], dx = (b.x - a.x) / 3;
+                line += ` C ${a.x + dx} ${a.y + tangents[i - 1] * dx}, ${b.x - dx} ${b.y - tangents[i] * dx}, ${b.x} ${b.y}`;
+            }
+            const defs = node('defs');
+            const gradient = node('linearGradient', { id: 'spending-area-fill', x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
+            gradient.appendChild(node('stop', { offset: '0%', 'stop-color': primary, 'stop-opacity': 0.7 }));
+            gradient.appendChild(node('stop', { offset: '100%', 'stop-color': primary, 'stop-opacity': 0.04 }));
+            defs.appendChild(gradient);
+            svg.appendChild(defs);
+            const area = `${line} L ${points[points.length - 1].x} ${bottom} L ${points[0].x} ${bottom} Z`;
+            svg.appendChild(node('path', { d: area, fill: 'url(#spending-area-fill)' }));
+            svg.appendChild(node('path', { d: line, fill: 'none', stroke: primary, 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
         }
         points.forEach((p, i) => {
-            const dot = node('circle', { cx: p.x, cy: p.y, r: 4, fill: '#176953', stroke: '#fff', 'stroke-width': 2 });
+            const dot = node('circle', { cx: p.x, cy: p.y, r: 7, fill: 'transparent' });
             dot.appendChild(node('title', {}, `${labels[i]}: TZS ${values[i].toLocaleString('en')}`));
             svg.appendChild(dot);
             if (width >= 450 || points.length <= 4 || i % 2 === 0) {
