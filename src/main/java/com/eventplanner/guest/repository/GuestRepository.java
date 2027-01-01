@@ -152,13 +152,11 @@ public interface GuestRepository extends JpaRepository<Guest, Long> {
     List<Guest> findByEventIdAndStatusIn(Long eventId, Collection<RsvpStatus> statuses);
 
     /**
-     * Finds selected guests only when they still need an RSVP reminder.
+     * Finds selected guests for an organizer-targeted invitation or reminder.
      *
-     * @param eventId  owning event
-     * @param ids      selected guest identifiers
-     * @param statuses reminder-eligible RSVP statuses
-     * @return matching pending or maybe guests
+     * @param eventId owning event
+     * @param ids selected guest identifiers
+     * @return selected guests belonging to the event, regardless of RSVP status
      */
-    List<Guest> findByEventIdAndIdInAndStatusIn(
-            Long eventId, Collection<Long> ids, Collection<RsvpStatus> statuses);
+    List<Guest> findByEventIdAndIdIn(Long eventId, Collection<Long> ids);
 }

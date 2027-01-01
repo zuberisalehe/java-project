@@ -57,21 +57,31 @@ class GuestServiceImplTest {
     }
 
     @Test
-    void remindersForSelectedGuestsAreRestrictedToPendingAndMaybe() {
+    void remindersForSelectedGuestsIncludeAlreadyRespondedGuests() {
         Event event = new Event();
         event.setId(12L);
         event.setTitle("Community gathering");
         event.setEventDate(LocalDate.now().plusDays(10));
+        Guest guest = new Guest();
+        guest.setId(3L);
+        guest.setEvent(event);
+        guest.setFullName("Asha Mushi");
+        guest.setEmail("asha@example.test");
+        guest.setStatus(RsvpStatus.ATTENDING);
+        guest.setRsvpToken("guest-token");
         when(eventRepository.findByIdAndOwnerId(12L, 4L)).thenReturn(Optional.of(event));
-        when(guestRepository.findByEventIdAndIdInAndStatusIn(
-                12L, List.of(3L, 5L), EnumSet.of(RsvpStatus.PENDING, RsvpStatus.MAYBE)))
-                .thenReturn(List.of());
+        when(guestRepository.findByEventIdAndIdIn(12L, List.of(3L))).thenReturn(List.of(guest));
+        when(guestMapper.buildRsvpUrl("guest-token")).thenReturn("https://example.test/rsvp/guest-token");
+        when(notificationDispatcher.dispatch(eq(Channel.EMAIL), any(NotificationRequest.class)))
+                .thenReturn(NotificationResult.sent());
 
-        guestService.remindGuests(12L, 4L,
-                new RemindGuestsRequest(Channel.SMS, List.of(3L, 5L)));
+        var result = guestService.remindGuests(12L, 4L,
+                new RemindGuestsRequest(Channel.EMAIL, List.of(3L)));
 
-        verify(guestRepository).findByEventIdAndIdInAndStatusIn(
-                12L, List.of(3L, 5L), EnumSet.of(RsvpStatus.PENDING, RsvpStatus.MAYBE));
+        verify(guestRepository).findByEventIdAndIdIn(12L, List.of(3L));
+        verify(notificationDispatcher).dispatch(eq(Channel.EMAIL), any(NotificationRequest.class));
+        org.junit.jupiter.api.Assertions.assertEquals(1, result.sent());
+        org.junit.jupiter.api.Assertions.assertEquals(0, result.failed());
     }
 
     @Test

@@ -218,8 +218,7 @@ public class GuestServiceImpl implements GuestService {
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
 
         List<Guest> targets = (request.guestIds() != null && !request.guestIds().isEmpty())
-                ? guestRepository.findByEventIdAndIdInAndStatusIn(
-                        eventId, request.guestIds(), EnumSet.of(RsvpStatus.PENDING, RsvpStatus.MAYBE))
+                ? guestRepository.findByEventIdAndIdIn(eventId, request.guestIds())
                 : guestRepository.findByEventIdAndStatusIn(
                         eventId, EnumSet.of(RsvpStatus.PENDING, RsvpStatus.MAYBE));
 
