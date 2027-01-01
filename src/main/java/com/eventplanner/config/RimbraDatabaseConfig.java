@@ -3,10 +3,15 @@ package com.eventplanner.config;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 import javax.sql.DataSource;
 
 import com.zaxxer.hikari.HikariDataSource;
+import org.flywaydb.core.api.MigrationInfo;
+import org.flywaydb.core.api.MigrationState;
+import org.flywaydb.core.Flyway;
+import org.springframework.boot.autoconfigure.flyway.FlywayMigrationStrategy;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -16,6 +21,26 @@ import org.springframework.core.env.Environment;
 @Configuration
 @Profile("prod")
 public class RimbraDatabaseConfig {
+
+    /**
+     * A first V1 attempt can leave MySQL-compatible DDL behind even though Flyway
+     * records the migration as failed. Repair only that initial migration so its
+     * idempotent DDL can finish; leave failures in every later migration visible.
+     */
+    @Bean
+    FlywayMigrationStrategy initialMigrationRecovery() {
+        return flyway -> {
+            boolean failedInitialMigration = Arrays.stream(flyway.info().all())
+                    .filter(MigrationInfo::isVersioned)
+                    .anyMatch(migration -> migration.getVersion().getVersion().equals("1")
+                            && "init".equalsIgnoreCase(migration.getDescription())
+                            && migration.getState() == MigrationState.FAILED);
+            if (failedInitialMigration) {
+                flyway.repair();
+            }
+            flyway.migrate();
+        };
+    }
 
     @Bean
     DataSource dataSource(Environment environment) {
