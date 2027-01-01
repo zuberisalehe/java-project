@@ -10,6 +10,8 @@ import com.eventplanner.notification.entity.Channel;
 import com.eventplanner.report.service.EventReportService;
 import com.eventplanner.shared.exception.BusinessValidationException;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -30,6 +32,8 @@ import java.util.List;
 @Controller
 @RequestMapping("/events/{eventId}/guests")
 public class GuestController {
+
+    private static final Logger log = LoggerFactory.getLogger(GuestController.class);
 
     private final GuestService guestService;
     private final EventReportService eventReportService;
@@ -119,10 +123,15 @@ public class GuestController {
             @RequestParam Channel channel,
             @RequestParam(required = false) List<Long> guestIds,
             RedirectAttributes redirectAttributes) {
-        redirectAttributes.addFlashAttribute("reminderResult", guestService.remindGuests(
+        log.info("RSVP reminder request eventId={} channel={} selectedGuestCount={}",
+                eventId, channel, guestIds == null ? 0 : guestIds.size());
+        var result = guestService.remindGuests(
                 eventId,
                 currentUserService.requireUserId(authentication),
-                new RemindGuestsRequest(channel, guestIds)));
+                new RemindGuestsRequest(channel, guestIds));
+        log.info("RSVP reminder result eventId={} channel={} sent={} failed={}",
+                eventId, channel, result.sent(), result.failed());
+        redirectAttributes.addFlashAttribute("reminderResult", result);
         return guestTab(eventId);
     }
 
