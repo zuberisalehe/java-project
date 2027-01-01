@@ -1,5 +1,6 @@
 package com.eventplanner.guest.dto;
 
+import java.io.Serializable;
 import java.util.List;
 
 /**
@@ -13,5 +14,5 @@ public record RemindGuestsResponse(
         int sent,
         int failed,
         List<ReminderFailure> failures
-) {
+) implements Serializable {
 }

@@ -1,5 +1,7 @@
 package com.eventplanner.guest.dto;
 
+import java.io.Serializable;
+
 /**
  * Fallback entry returned when sending a reminder to a specific guest fails.
  * Includes the personal RSVP URL so the organizer can always copy and share it manually.
@@ -16,5 +18,5 @@ public record ReminderFailure(
         String rsvpUrl,
         String whatsappUrl,
         String reason
-) {
+) implements Serializable {
 }
