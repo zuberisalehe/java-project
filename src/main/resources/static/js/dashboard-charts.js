@@ -26,7 +26,16 @@
         }
         const points = values.map((v, i) => ({ x: values.length === 1 ? (left + right) / 2 : left + (right - left) * i / (values.length - 1), y: bottom - (bottom - top) * v / max }));
         const primary = getComputedStyle(document.documentElement).getPropertyValue('--ep-primary').trim() || '#176953';
-        if (points.length > 1) {
+        if (points.length === 1) {
+            // A single event has no trend segment yet, so show its amount as a
+            // lollipop from zero instead of leaving an easy-to-miss lone dot.
+            svg.appendChild(node('line', {
+                x1: points[0].x, x2: points[0].x,
+                y1: bottom, y2: points[0].y,
+                stroke: primary, 'stroke-width': 3, 'stroke-linecap': 'round'
+            }));
+            label(svg, points[0].x, Math.max(top + 12, points[0].y - 12), `TZS ${values[0].toLocaleString('en')}`);
+        } else if (points.length > 1) {
             // Smooth the line while keeping it within the range of the data.
             const slopes = points.slice(1).map((p, i) => (p.y - points[i].y) / (p.x - points[i].x));
             const tangents = points.map((p, i) => {
@@ -52,7 +61,7 @@
         }
         points.forEach((p, i) => {
             if (points.length === 1) {
-                svg.appendChild(node('circle', { cx: p.x, cy: p.y, r: 4, fill: primary, stroke: '#fff', 'stroke-width': 2 }));
+                svg.appendChild(node('circle', { cx: p.x, cy: p.y, r: 6, fill: primary, stroke: '#fff', 'stroke-width': 2 }));
             }
             const dot = node('circle', { cx: p.x, cy: p.y, r: 7, fill: 'transparent' });
             dot.appendChild(node('title', {}, `${labels[i]}: TZS ${values[i].toLocaleString('en')}`));
